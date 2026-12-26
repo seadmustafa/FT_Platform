@@ -20,9 +20,21 @@
 
 **Serveri flet me kode, jo me fjali.** Gabimi vjen si `second_person_required` dhe përkthehet në aplikacion.
 
+**Klienti hyn vetëm me telefon.** Kodi vlen 10 minuta, një herë, me pesë prova; numri dhe adresa IP kanë kufi kërkesash. Tokeni i klientit dhe ai i stafit hapin dyer të ndara.
+
+**Pikët janë libër llogarie.** Çdo fitim, kthim dhe këmbim është një rresht që nuk ndryshohet, dhe balanca është shuma e tyre. Pikët jepen kur porosia mbyllet, jo kur bëhet, dhe kthehen kur anulohet.
+
+**Një ofertë në javë.** Kufirin e zbaton serveri për çdo klient, jo personi që e dërgon.
+
+**Njoftimet shkruhen bashkë me ndryshimin.** Rreshti hyn në të njëjtin transaksion me porosinë dhe dërgohet pastaj, ndaj një push i dështuar nuk e prish porosinë.
+
+**Fshirja e llogarisë.** Hiqen emri, numri, adresat dhe komentet. Porositë dhe shumat mbeten pa person.
+
 ## Çfarë duhet konfirmuar nga klienti
 
 - Mishrat, salcat dhe sa mishra lejon çdo madhësi. Emrat dhe çmimet vijnë nga faqja publike në Wolt (Komuna e Parisit, dhjetor 2026).
 - Orari i saktë i çdo filiali, sidomos i premteve dhe fundjavave.
 - Emri dhe adresa e filialit të shtatë.
 - Kufiri 1.000 L për anulimin me dy persona dhe tarifa 200 L e dërgesës.
+- 1 pikë për çdo 10 L, shpërblimet me pikë dhe rrezja 4 km e dërgesës.
+- Kush i mbulon zbritjet e ofertave kur pronarët janë të ndryshëm: filiali ku përdoret kuponi, apo qendra.

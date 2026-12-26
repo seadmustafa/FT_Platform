@@ -9,7 +9,7 @@ Një sistem për të 7 filialet: menuja qendrore, porositë nga çdo kanal, anul
 | Branch | Çfarë sjell | Gjendja |
 |---|---|---|
 | `phase-1-base` | Serveri, menuja, stafi me role, porositë, anulimet, paneli web | Gati |
-| `phase-2-customer-app` | Aplikacioni i klientit | Në radhë |
+| `phase-2-customer-app` | Aplikacioni i klientit, pikët, kuponët, ofertat, njoftimet, vlerësimet | Gati |
 | `phase-3-whatsapp-ai` | Porosi nga WhatsApp me AI | Në radhë |
 | `phase-4-pos-kitchen-fiscal` | Kasa online dhe offline, kuzhina, fiskalizimi në provë | Në radhë |
 | `phase-5-inventory-reports` | Recetat, stoku, kostot, raportet, menaxheri në telefon | Në radhë |
@@ -23,6 +23,7 @@ Duhen Java 21, Node 22 dhe Docker.
 docker run -d --name ft-db -p 5432:5432 -e POSTGRES_DB=frenchtacos -e POSTGRES_USER=frenchtacos -e POSTGRES_PASSWORD=frenchtacos postgres:16-alpine
 cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=demo   # http://localhost:8080/docs
 npm install && npm run panel                                        # http://localhost:5173
+npm run customer                                                    # http://localhost:8081, ose skano kodin QR me Expo Go
 ```
 
 Të gjitha bashkë: `cp .env.example .env && docker compose up --build`, pastaj http://localhost.
@@ -37,13 +38,17 @@ Përdoruesit e provës (fjalëkalimi `frenchtacos`):
 | `elira` | Arkëtare, PIN 1111 | Rr. e Kavajës |
 | `ilir` | Kuzhinë, PIN 3333 | Rr. e Kavajës |
 
+Aplikacioni i klientit: hyr me `069 555 0177` dhe kodin `123456`. Në profilin demo ky kod vlen për çdo numër dhe asnjë SMS nuk dërgohet. Nga një telefon i vërtetë, nise me adresën e kompjuterit në rrjet: `EXPO_PUBLIC_API_URL=http://192.168.1.10:8080 npm run customer`.
+
 ## Struktura
 
 ```
 backend/          Java 21, Spring Boot, PostgreSQL, Flyway
+apps/customer/    Aplikacioni i klientit, iOS dhe Android (Expo)
 apps/panel/       Paneli web i qendrës, i pronarëve dhe i përgjegjësve
 packages/shared/  Tipat e API-së, shporta, gjuhët, ngjyrat, ilustrimet
 packages/ui/      Komponentët web
+packages/native/  Komponentët për telefon
 ```
 
 Vendimet e arkitekturës janë te [docs/arkitektura.md](docs/arkitektura.md).
@@ -53,6 +58,13 @@ Vendimet e arkitekturës janë te [docs/arkitektura.md](docs/arkitektura.md).
 Shqipja është parazgjedhja, bashkë me anglishten dhe italishten. Për një gjuhë të re kopjo `packages/shared/src/i18n/sq.ts`, përktheje dhe shtoje te `LANGUAGES` në `index.ts`. Nëse mungon një tekst, projekti nuk kompilohet. Emrat e produkteve përkthehen te Katalogu.
 
 Pamja e çelët dhe e errët ndjekin pajisjen ose zgjedhjen e personit. Ngjyrat janë te `packages/shared/src/theme.ts`.
+
+## Aplikacioni në telefonat e klientëve
+
+1. Llogaria e Expo-s: `cd apps/customer && npx eas-cli init` shton ID-në e projektit, që u duhet njoftimeve.
+2. Vendos adresën e serverit te `eas.json` (`EXPO_PUBLIC_API_URL`), pastaj `npx eas-cli build --profile preview` për provë dhe `--profile production` për dyqanet.
+3. Publikimi kërkon llogari Apple Developer dhe Google Play Console.
+4. SMS-të shkojnë me Twilio: plotëso `TWILIO_*` te `.env`. Pa to askush nuk hyn dot jashtë profilit demo.
 
 ## Testet
 

@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "French Tacos",
+    "slug": "french-tacos",
+    "version": "0.1.0",
+    "scheme": "frenchtacos",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "al.frenchtacos.app",
+      "infoPlist": { "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }, "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": { "package": "al.frenchtacos.app", "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#FFC72E" } },
+    "web": { "output": "single", "favicon": "./assets/icon.png", "bundler": "metro" },
+    "plugins": [
+      ["expo-router", { "root": "./app" }],
+      "expo-font",
+      "expo-secure-store",
+      ["expo-splash-screen", { "image": "./assets/adaptive.png", "backgroundColor": "#FFC72E", "imageWidth": 220 }],
+      ["expo-location", { "locationWhenInUsePermission": "Vendndodhja përdoret vetëm për adresën ku e do porosinë." }],
+      "expo-notifications"
+    ]
+  }
+}

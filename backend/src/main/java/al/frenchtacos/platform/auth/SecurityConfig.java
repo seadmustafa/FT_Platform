@@ -1,5 +1,6 @@
 package al.frenchtacos.platform.auth;
 
+import al.frenchtacos.platform.customer.CustomerAccounts;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -23,16 +24,18 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableMethodSecurity
 class SecurityConfig {
     @Bean
-    SecurityFilterChain security(HttpSecurity http, StaffAccounts accounts) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, StaffAccounts accounts, CustomerAccounts customers) throws Exception {
         return http
             .csrf(AbstractHttpConfigurer::disable) // Token në header, jo cookie.
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/login", "/api/public/**", "/actuator/health/**", "/docs/**", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
-                .anyRequest().authenticated())
+                // Klienti dhe stafi kanë dyer të ndara: tokeni i njërit nuk hap asgjë te tjetri.
+                .requestMatchers("/api/customer/**").hasAuthority(TokenFilter.CUSTOMER)
+                .anyRequest().hasAuthority(TokenFilter.STAFF))
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-            .addFilterBefore(new TokenFilter(accounts), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new TokenFilter(accounts, customers), UsernamePasswordAuthenticationFilter.class)
             .build();
     }
 

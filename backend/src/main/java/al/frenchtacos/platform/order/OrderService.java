@@ -3,11 +3,14 @@ package al.frenchtacos.platform.order;
 import al.frenchtacos.platform.auth.Permission;
 import al.frenchtacos.platform.auth.StaffUser;
 import al.frenchtacos.platform.branch.Branches;
+import al.frenchtacos.platform.catalog.Catalog;
 import al.frenchtacos.platform.common.ApiException;
 import al.frenchtacos.platform.common.Audit;
 import al.frenchtacos.platform.common.BusinessTime;
 import al.frenchtacos.platform.common.Json;
 import al.frenchtacos.platform.common.Settings;
+import al.frenchtacos.platform.customer.CustomerUser;
+import al.frenchtacos.platform.loyalty.Coupons;
 import al.frenchtacos.platform.order.OrderModel.*;
 import java.time.Duration;
 import java.time.Instant;
@@ -30,18 +33,20 @@ public class OrderService {
     private final JdbcClient db;
     private final Json json;
     private final Orders orders;
-    private final Pricing pricing;
+    private final Catalog catalog;
+    private final Coupons coupons;
     private final Branches branches;
     private final Settings settings;
     private final Audit audit;
     private final BusinessTime time;
     private final ApplicationEventPublisher events;
 
-    OrderService(JdbcClient db, Json json, Orders orders, Pricing pricing, Branches branches, Settings settings, Audit audit, BusinessTime time, ApplicationEventPublisher events) {
+    OrderService(JdbcClient db, Json json, Orders orders, Catalog catalog, Coupons coupons, Branches branches, Settings settings, Audit audit, BusinessTime time, ApplicationEventPublisher events) {
         this.db = db;
         this.json = json;
         this.orders = orders;
-        this.pricing = pricing;
+        this.catalog = catalog;
+        this.coupons = coupons;
         this.branches = branches;
         this.settings = settings;
         this.audit = audit;
@@ -52,8 +57,25 @@ public class OrderService {
     /** Publikohet brenda transaksionit sa herë ndryshon gjendja e një porosie. */
     public record StatusChanged(Order order, Status from) {}
 
+    /** Shuma e shportës para se të dërgohet. */
+    public record Quote(List<PricedLine> lines, int subtotal, int discount, int deliveryFee, int total) {}
+
     @Transactional
+    public Quote quote(OrderInput in, Long customerId) {
+        Catalog.Menu menu = catalog.menu(in.branchId());
+        List<PricedLine> lines = Pricing.price(menu, in.lines());
+        int subtotal = lines.stream().mapToInt(PricedLine::total).sum();
+        int discount = in.couponId() == null ? 0 : coupons.discount(in.couponId(), customerId, lines, menu);
+        int fee = in.fulfilment() == Fulfilment.DELIVERY ? settings.integer("delivery.fee") : 0;
+        return new Quote(lines, subtotal, discount, fee, subtotal - discount + fee);
+    }
+
     public Order place(OrderInput in, StaffUser by) {
+        return place(in, by, null);
+    }
+
+    @Transactional
+    public Order place(OrderInput in, StaffUser by, CustomerUser customer) {
         UUID id = in.id() == null ? UUID.randomUUID() : in.id();
         // E njëjta porosi e dërguar dy herë (rrjet i dobët) kthen porosinë e parë.
         db.sql("select pg_advisory_xact_lock(hashtextextended(?, 0))").param(id.toString()).query(rs -> {});
@@ -65,33 +87,46 @@ public class OrderService {
         if (in.fulfilment() == Fulfilment.DELIVERY && (in.address() == null || in.customerPhone() == null || in.customerPhone().isBlank())) {
             throw ApiException.bad("delivery_details_required");
         }
-        if (!branches.get(in.branchId()).active()) throw ApiException.bad("branch_closed");
+        Instant now = time.now();
+        Branches.Branch branch = branches.get(in.branchId());
+        if (!branch.active()) throw ApiException.bad("branch_closed");
+        if (customer != null) requireOrderable(branch, in, now);
 
-        List<PricedLine> lines = pricing.price(in.branchId(), in.lines());
-        int subtotal = lines.stream().mapToInt(PricedLine::total).sum();
-        int fee = in.fulfilment() == Fulfilment.DELIVERY ? settings.integer("delivery.fee") : 0;
-        int total = subtotal + fee;
+        Quote quote = quote(in, customer == null ? null : customer.id());
+        int total = quote.total;
         if (in.cashTendered() != null && in.cashTendered() < total) throw ApiException.bad("cash_too_low", Map.of("total", total));
 
-        Instant now = time.now();
         Status status = NEEDS_ACCEPTANCE.contains(in.channel()) ? Status.PENDING : Status.PREPARING;
         int number = nextNumber(in.branchId(), in.channel());
         db.sql("""
                 insert into orders (id, branch_id, number, business_day, channel, fulfilment, status, customer_name, customer_phone, address, note,
-                  subtotal, delivery_fee, total, payment_method, cash_tendered, created_by, created_at, accepted_at)
+                  subtotal, discount, delivery_fee, total, payment_method, cash_tendered, created_by, customer_id, scheduled_for, created_at, accepted_at)
                 values (:id, :branch, :number, :day, :channel, :fulfilment, :status, :name, :phone, cast(:address as jsonb), :note,
-                  :subtotal, :fee, :total, :payment, :tendered, :by, :now, cast(:accepted as timestamptz))""")
+                  :subtotal, :discount, :fee, :total, :payment, :tendered, :by, :customer, cast(:scheduled as timestamptz), :now, cast(:accepted as timestamptz))""")
             .param("id", id).param("branch", in.branchId()).param("number", number).param("day", BusinessTime.dayOf(now)).param("channel", in.channel().name())
             .param("fulfilment", in.fulfilment().name()).param("status", status.name()).param("name", in.customerName()).param("phone", in.customerPhone())
-            .param("address", json.write(in.address())).param("note", in.note()).param("subtotal", subtotal).param("fee", fee).param("total", total)
+            .param("address", json.write(in.address())).param("note", in.note()).param("subtotal", quote.subtotal).param("discount", quote.discount).param("fee", quote.deliveryFee).param("total", total)
             .param("payment", (in.paymentMethod() == null ? Payment.CASH : in.paymentMethod()).name()).param("tendered", in.cashTendered())
-            .param("by", by == null ? null : by.id()).param("now", Orders.ts(now)).param("accepted", status == Status.PENDING ? null : Orders.ts(now)).update();
+            .param("by", by == null ? null : by.id()).param("customer", customer == null ? null : customer.id()).param("scheduled", Orders.ts(in.scheduledFor()))
+            .param("now", Orders.ts(now)).param("accepted", status == Status.PENDING ? null : Orders.ts(now)).update();
         int line = 1;
-        for (PricedLine l : lines) {
+        if (in.couponId() != null) coupons.use(in.couponId(), id);
+        for (PricedLine l : quote.lines) {
             db.sql("insert into order_item (order_id, line, product_id, name, quantity, unit_price, vat_rate, options, note) values (?, ?, ?, cast(? as jsonb), ?, ?, ?, cast(? as jsonb), ?)")
                 .params(id, line++, l.productId(), json.write(l.name()), l.quantity(), l.unitPrice(), l.vatRate(), json.write(l.options()), l.note()).update();
         }
         return changed(id, null, status, by, Map.of());
+    }
+
+    /** Klienti porosit vetëm kur filiali është hapur, ose për një orë kur do të jetë hapur, dhe brenda zonës së dërgesës. */
+    private void requireOrderable(Branches.Branch branch, OrderInput in, Instant now) {
+        if (!branch.onlineOrdering()) throw ApiException.bad("branch_closed");
+        Instant at = in.scheduledFor() == null ? now : in.scheduledFor();
+        if (in.scheduledFor() != null && (at.isBefore(now.plus(Duration.ofMinutes(20))) || at.isAfter(now.plus(Duration.ofDays(2))))) throw ApiException.bad("time_not_available");
+        if (!Branches.opening(branch, at).open()) throw ApiException.bad("branch_closed");
+        Address a = in.address();
+        if (in.fulfilment() == Fulfilment.DELIVERY && a.lat() != null && a.lng() != null && branch.lat() != null
+            && Branches.distanceKm(branch, a.lat(), a.lng()) > settings.get("delivery.radiusKm", Double.class)) throw ApiException.bad("address_too_far");
     }
 
     /**
@@ -123,7 +158,7 @@ public class OrderService {
         require(order, Status.PENDING);
         Instant now = time.now();
         db.sql("update orders set status = 'PREPARING', accepted_at = ?, promised_at = ? where id = ?")
-            .params(Orders.ts(now), Orders.ts(now.plus(Duration.ofMinutes(minutes))), id).update();
+            .params(Orders.ts(now), Orders.ts(order.scheduledFor() != null ? order.scheduledFor() : now.plus(Duration.ofMinutes(minutes))), id).update();
         return changed(id, order.status(), Status.PREPARING, by, Map.of("minutes", minutes));
     }
 

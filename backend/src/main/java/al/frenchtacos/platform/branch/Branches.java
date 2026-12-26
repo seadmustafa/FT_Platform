@@ -59,4 +59,12 @@ public class Branches {
         Instant next = spans.stream().map(Span::from).filter(f -> f.isAfter(now)).min(Instant::compareTo).orElse(null);
         return new Opening(current.isPresent(), current.map(Span::to).orElse(null), next);
     }
+
+    /** Distanca në vijë ajrore. */
+    public static double distanceKm(Branch branch, double lat, double lng) {
+        double dLat = Math.toRadians(lat - branch.lat);
+        double dLng = Math.toRadians(lng - branch.lng);
+        double h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(Math.toRadians(lat)) * Math.cos(Math.toRadians(branch.lat)) * Math.pow(Math.sin(dLng / 2), 2);
+        return 2 * 6371 * Math.asin(Math.sqrt(h));
+    }
 }

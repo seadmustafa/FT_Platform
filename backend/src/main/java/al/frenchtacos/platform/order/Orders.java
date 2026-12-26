@@ -50,6 +50,10 @@ public class Orders {
             .query(this::map).list();
     }
 
+    public List<Order> ofCustomer(long customerId, int limit) {
+        return db.sql(SELECT + " where o.customer_id = ? order by o.created_at desc limit ?").params(customerId, limit).query(this::map).list();
+    }
+
     public Order get(UUID id) {
         return find(id).orElseThrow(ApiException::notFound);
     }
@@ -71,7 +75,7 @@ public class Orders {
             rs.getString("customer_name"), rs.getString("customer_phone"), json.read(rs.getString("address"), Address.class), rs.getString("note"),
             rs.getInt("subtotal"), rs.getInt("discount"), rs.getInt("delivery_fee"), rs.getInt("total"), Payment.valueOf(rs.getString("payment_method")),
             Rows.integer(rs, "cash_tendered"), Rows.instant(rs, "promised_at"), rs.getString("reject_reason"), rs.getString("created_by_name"),
-            Rows.instant(rs, "created_at"), Rows.instant(rs, "accepted_at"), Rows.instant(rs, "ready_at"), Rows.instant(rs, "completed_at"),
+            Rows.instant(rs, "created_at"), Rows.instant(rs, "scheduled_for"), Rows.id(rs, "customer_id"), Rows.instant(rs, "accepted_at"), Rows.instant(rs, "ready_at"), Rows.instant(rs, "completed_at"),
             json.read(rs.getString("lines"), new TypeReference<List<PricedLine>>() {}), cancellation);
     }
 

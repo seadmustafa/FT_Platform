@@ -16,6 +16,9 @@ services:
       SPRING_PROFILES_ACTIVE: ${PROFILE:-}
       BOOTSTRAP_USERNAME: ${BOOTSTRAP_USERNAME:-}
       BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM: ${TWILIO_FROM:-}
   web:
     build: { context: ., dockerfile: deploy/web.Dockerfile }
     restart: unless-stopped
