@@ -54,8 +54,25 @@
 
 **Thirrja me zë.** Regjistrimet 1–99 janë në pajisje për shqip, anglisht, italisht, turqisht, greqisht dhe arabisht. Ekrani i sallës kërkon një prekje kur niset, sepse shfletuesi nuk lejon zë pa të.
 
+**Kosto standarde.** Çdo përbërës ka një kosto pa TVSH që e vendos qendra. Çmimi i furnitorit ruhet veçmas dhe njofton kur kalon koston, por nuk e ndryshon vetë: marzhi nuk lëviz pas shpine. Kostoja e një shitjeje mbahet siç ishte atë ditë.
+
+**Receta me versione.** Një menu përmban produkte të tjera, vetëm një nivel poshtë. Mishi dhe salca vijnë nga zgjedhja e klientit, të shumëzuara me porcionin e madhësisë.
+
+**Stoku është libër lëvizjesh.** Shitja, hyrja, humbja, transferimi dhe numërimi janë rreshta që nuk ndryshohen. Gjendja mund të bjerë nën zero: kjo tregon një hyrje të pashënuar dhe nuk e ndalon shitjen.
+
+**Sa mbetet.** Xhiroja pa TVSH minus përbërësit e shitur, humbjet, mungesat, shpenzimet dhe komisionin e Wolt. Pagesa e mallit (kategoria Mall) nuk zbritet, përndryshe malli do të numërohej dy herë. Paga dhe qiraja ndahen në ditët që mbulojnë. Shifra është para tatimeve dhe nuk zëvendëson kontabilistin.
+
+**Komenti i javës.** Claude shkruan disa fjali mbi shifrat e raportit. Serveri krahason çdo numër në tekst me tabelën dhe e hedh poshtë tekstin kur një numër nuk gjendet aty. Pa çelës, paneli shfaq vërejtje me rregulla.
+
+**Menaxheri në telefon është paneli.** I njëjti kod, i instalueshëm te ekrani bazë, me njoftime Web Push të koduara. Kështu telefoni ka gjithçka që ka kompjuteri dhe nuk pret miratim nga dyqanet. Çelësat krijohen vetë në nisjen e parë dhe ruhen në bazë.
+
+**Fatura e biznesit.** Blerësi ruhet kur përdoret herën e parë; regjistri i tatimeve nuk është i lidhur. Pas lëshimit ka vetëm korrigjim për të gjithë shumën.
+
 ## Çfarë duhet konfirmuar nga klienti
 
+- Recetat, porcionet dhe kostot e vërteta të përbërësve.
+- Komisioni i Wolt: është 0 derisa të konfirmohet, ndaj fitimi del më i lartë. Vendoset te Filialet.
+- Kufijtë: marzhi 55%, diferenca e inventarit 3%, porosi malli për 3 ditë, arka pa lidhje 30 minuta.
 - Mishrat, salcat dhe sa mishra lejon çdo madhësi. Emrat dhe çmimet vijnë nga faqja publike në Wolt (Komuna e Parisit, dhjetor 2026).
 - Orari i saktë i çdo filiali, sidomos i premteve dhe fundjavave.
 - Emri dhe adresa e filialit të shtatë.

@@ -26,6 +26,7 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       FISCAL_MODE: ${FISCAL_MODE:-test}
       AI_MODEL: ${AI_MODEL:-claude-haiku-5-5}
+      PUSH_CONTACT: ${PUSH_CONTACT:-https://example.com}
   web:
     build: { context: ., dockerfile: deploy/web.Dockerfile }
     restart: unless-stopped

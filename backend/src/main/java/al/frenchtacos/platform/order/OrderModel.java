@@ -19,7 +19,7 @@ public final class OrderModel {
     public enum Channel { COUNTER, PHONE, APP, WHATSAPP, WOLT }
     public enum Fulfilment { PICKUP, DELIVERY, DINE_IN }
     public enum Status { PENDING, PREPARING, READY, OUT_FOR_DELIVERY, COMPLETED, REJECTED, CANCELLED }
-    public enum Payment { CASH, CARD_TERMINAL, MIXED }
+    public enum Payment { CASH, CARD_TERMINAL, MIXED, BANK }
     public enum CancelReason { CUSTOMER_LEFT, WRONG_ORDER, OUT_OF_STOCK, KITCHEN_DELAY, PAYMENT_FAILED, NOT_DELIVERED, OTHER }
     public enum FoodFate { DISCARDED, NOT_COOKED, GIVEN_AWAY }
 

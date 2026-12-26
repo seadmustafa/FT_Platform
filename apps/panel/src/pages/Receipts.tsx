@@ -27,7 +27,7 @@ export function Receipts() {
       <div className="scroll-x"><table className="table">
         <thead><tr><th>{t('fiscal.number')}</th><th>{t('orders.time')}</th><th className="hide-phone">{t('common.branch')}</th><th>{t('orders.number')}</th><th className="hide-phone">NIVF</th><th className="right">{t('orders.value')}</th><th>{t('orders.state')}</th></tr></thead>
         <tbody>{data?.map((d) => (
-          <tr key={d.id} className={d.kind === 'CORRECTION' ? 'bad' : ''}><td className="bold">{d.ordinal}/{d.year}/{d.series}{d.kind === 'CORRECTION' && <div className="small">{t('receipt.correction')}</div>}</td><td>{date(d.issuedAt, locale)}, {time(d.issuedAt)}</td><td className="hide-phone">{d.branch}</td><td className="num">{d.orderNumber}</td>
+          <tr key={d.id} className={d.kind === 'CORRECTION' ? 'bad' : ''}><td className="bold">{d.ordinal}/{d.year}/{d.series}{d.kind === 'CORRECTION' && <div className="small">{t('receipt.correction')}</div>}</td><td>{date(d.issuedAt, locale)}, {time(d.issuedAt)}</td><td className="hide-phone">{d.branch}</td><td>{d.orderNumber !== undefined && <span className="num">{d.orderNumber}</span>}{d.buyer && <div className="small">{d.buyer}<br />{d.buyerNipt}</div>}</td>
             <td className="hide-phone small muted">{d.nivf ?? ''}</td><td className="right bold">{lek(d.total)}</td><td>{d.state === 'REGISTERED' ? <Tag kind="ok">{t('fiscal.registered')}</Tag> : <Tag kind="pink">{t('fiscal.queued', { time: `${date(d.deadline, locale)} ${time(d.deadline)}` })}</Tag>}</td></tr>))}</tbody>
       </table></div>
       {data?.length === 0 && <p className="muted" style={{ padding: '26px 12px' }}>{t('fiscal.none')}</p>}

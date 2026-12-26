@@ -123,7 +123,7 @@ public class Till {
         List<Paid> paid = db.sql("select shift_id, method, sum(amount)::int as amount from payment where order_id = ? group by shift_id, method having sum(amount) > 0").param(order.id()).query(Paid.class).list();
         for (Paid p : paid) {
             // Turni i shitjes nëse është ende hapur, përndryshe ai i hapur tani në filial.
-            UUID shift = db.sql("select id from shift where branch_id = ? and closed_at is null order by (id is not distinct from ?) desc, opened_at desc limit 1").params(order.branchId(), p.shiftId).query(UUID.class).optional().orElse(null);
+            UUID shift = p.method.equals("BANK") ? null : db.sql("select id from shift where branch_id = ? and closed_at is null order by (id is not distinct from ?) desc, opened_at desc limit 1").params(order.branchId(), p.shiftId).query(UUID.class).optional().orElse(null);
             db.sql("insert into payment (id, order_id, shift_id, method, amount, at) values (?, ?, ?, ?, ?, ?)").params(UUID.randomUUID(), order.id(), shift, p.method, -p.amount, BusinessTime.db(time.now())).update();
         }
         fiscal.correction(order);

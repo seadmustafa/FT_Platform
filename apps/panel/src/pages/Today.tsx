@@ -32,7 +32,7 @@ export function Today() {
               <thead><tr><th>{t('common.branch')}</th><th className="right">{t('today.revenue')}</th><th className="hide-phone" /><th className="right">{t('today.orders')}</th><th className="right hide-phone">{t('today.openNow')}</th><th className="right">{t('today.cancellations')}</th><th className="right hide-phone">{t('today.lastOrder')}</th></tr></thead>
               <tbody>
                 {data.branches.map((b) => (
-                  <tr key={b.branchId} className="click" onClick={() => navigate(`/orders?branch=${b.branchId}`)}>
+                  <tr key={b.branchId} className="click" tabIndex={0} onClick={() => navigate(`/branch/${b.branchId}`)} onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/branch/${b.branchId}`); }}>
                     <td className="bold">{b.name}</td><td className="right bold">{lek(b.revenue)}</td>
                     <td className="bar-cell hide-phone"><div className="bar" style={{ width: `${(b.revenue / best) * 100}%` }} /></td>
                     <td className="right">{b.orders}</td><td className="right hide-phone">{b.open}</td>

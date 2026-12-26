@@ -1,0 +1,143 @@
+# SHEMBULL për demo. Sasitë dhe kostot janë të shpikura; të vërtetat i jep kuzhina dhe furnitori.
+# përbërësi: kodi | shqip | anglisht | italisht | njësia | pakoja | numërohet çdo ditë | lekë pa TVSH për kg, litër ose copë
+doner | Pulë doner | Chicken doner | Doner di pollo | G | 5000 | po | 760
+tenders | Tenders pule | Chicken tenders | Tenders di pollo | G | 2500 | po | 890
+nuggets | Nuggets pule | Chicken nuggets | Nuggets di pollo | G | 2500 | po | 780
+cordon | Cordon bleu | Cordon bleu | Cordon bleu | G | 2500 | po | 940
+fingers | Fingers pule | Chicken fingers | Fingers di pollo | G | 2500 | po | 860
+chili | Viç me chili | Chili beef | Manzo al chili | G | 2000 | po | 1090
+ham | Proshutë viçi e tymosur | Smoked beef ham | Prosciutto di manzo affumicato | G | 1000 | po | 1240
+wings | Krahë pule | Chicken wings | Ali di pollo | G | 5000 | jo | 540
+tortilla | Tortilla 30 cm | Tortilla 30 cm | Tortilla 30 cm | PCS | 72 | po | 27
+fries | Patate të ngrira | Frozen fries | Patatine surgelate | G | 10000 | po | 175
+cheese | Salcë djathi | Cheese sauce | Salsa al formaggio | ML | 5000 | po | 520
+mozza | Mocarela | Mozzarella | Mozzarella | G | 2000 | po | 790
+raclette | Djathë raclette | Raclette cheese | Formaggio raclette | G | 1000 | jo | 1480
+mozzasticks | Shkopinj mocarele | Mozzarella sticks | Bastoncini di mozzarella | G | 1000 | jo | 830
+onionrings | Unaza qepe | Onion rings | Anelli di cipolla | G | 1000 | jo | 460
+chilibites | Kafshata djathi me chili | Chilli cheese bites | Bocconcini al chili | G | 1000 | jo | 880
+rice | Oriz | Rice | Riso | G | 5000 | jo | 165
+teriyaki | Salcë teriyaki | Teriyaki sauce | Salsa teriyaki | ML | 2000 | jo | 610
+salad | Sallatë jeshile | Lettuce | Lattuga | G | 1000 | po | 190
+tomato | Domate | Tomatoes | Pomodori | G | 5000 | po | 110
+peppers | Speca të pjekur | Roasted peppers | Peperoni grigliati | G | 2000 | jo | 330
+garlic | Salcë hudhre | Garlic sauce | Salsa all'aglio | ML | 5000 | jo | 340
+cocktail | Salcë koktej | Cocktail sauce | Salsa cocktail | ML | 5000 | jo | 360
+sriracha | Sriracha majo | Sriracha mayo | Maionese sriracha | ML | 2000 | jo | 480
+bbq | Salcë barbekju | Barbeque sauce | Salsa barbecue | ML | 5000 | jo | 350
+mayo | Majonezë | Mayonnaise | Maionese | ML | 5000 | jo | 290
+ketchup | Ketchup | Ketchup | Ketchup | ML | 5000 | jo | 240
+churros | Churros | Churros | Churros | G | 1500 | jo | 590
+lotus | Krem Lotus | Lotus spread | Crema Lotus | G | 1600 | jo | 1150
+oreo | Copëza Oreo | Oreo pieces | Granella di Oreo | G | 1000 | jo | 1180
+oil | Vaj për skuqje | Frying oil | Olio per friggere | ML | 10000 | jo | 195
+pepsi | Pepsi 330 ml | Pepsi 330 ml | Pepsi 330 ml | PCS | 24 | po | 58
+pepsimax | Pepsi Max 330 ml | Pepsi Max 330 ml | Pepsi Max 330 ml | PCS | 24 | jo | 58
+sevenup | Seven Up 330 ml | Seven Up 330 ml | Seven Up 330 ml | PCS | 24 | jo | 58
+ivi | Ivi 330 ml | Ivi 330 ml | Ivi 330 ml | PCS | 24 | jo | 55
+lipton | Lipton 330 ml | Lipton 330 ml | Lipton 330 ml | PCS | 24 | jo | 62
+water | Ujë 500 ml | Water 500 ml | Acqua 500 ml | PCS | 12 | jo | 24
+redbull | Red Bull | Red Bull | Red Bull | PCS | 24 | jo | 148
+box | Kuti tacos | Tacos box | Scatola tacos | PCS | 200 | jo | 13
+cup | Gotë patatesh | Fries cup | Bicchiere patatine | PCS | 500 | jo | 6
+bowl | Tas me kapak | Bowl with lid | Ciotola con coperchio | PCS | 200 | jo | 17
+---
+# receta: produkti ose zgjedhja | porcioni i zgjedhjeve | përbërësit; + para emrit është një produkt tjetër i menusë
+option m-doner | 1 | doner 100
+option m-tenders | 1 | tenders 95, oil 6
+option m-nuggets | 1 | nuggets 100, oil 6
+option m-cordon | 1 | cordon 95, oil 6
+option m-fingers | 1 | fingers 100, oil 6
+option m-chili | 1 | chili 90
+option s-garlic | 1 | garlic 25
+option s-cocktail | 1 | cocktail 25
+option s-sriracha | 1 | sriracha 25
+option s-bbq | 1 | bbq 25
+option s-mayo | 1 | mayo 25
+option s-ketchup | 1 | ketchup 25
+option d-pepsi | 1 | pepsi 1
+option d-pepsimax | 1 | pepsimax 1
+option d-7up | 1 | sevenup 1
+option d-ivi | 1 | ivi 1
+option d-lipton | 1 | lipton 1
+option d-water | 1 | water 1
+option x-garlic | 1 | garlic 40
+option x-bbq | 1 | bbq 40
+option x-cocktail | 1 | cocktail 40
+option r-fries | 1 | fries 1
+option r-cheese | 1 | cheese 1
+small | 0.7 | tortilla 1, fries 80, cheese 45, oil 5, box 1
+medium | 1 | tortilla 1, fries 110, cheese 60, oil 7, box 1
+large | 0.8 | tortilla 1, fries 130, cheese 70, oil 8, box 1
+eiffel | 0.9 | tortilla 2, fries 170, cheese 100, oil 10, box 2
+zidane | 1 | tortilla 1, ham 60, mozza 40, fries 110, cheese 60, oil 7, box 1
+magnifique | 1 | tortilla 1, mozza 45, peppers 40, fries 110, cheese 60, oil 7, box 1
+golden | 1 | tortilla 1, fingers 110, fries 110, cheese 60, oil 13, box 1
+raclette | 1 | tortilla 1, raclette 50, fries 110, cheese 40, oil 7, box 1
+veggie | 1 | tortilla 1, peppers 80, tomato 50, salad 30, mozza 30, fries 110, cheese 60, oil 7, box 1
+fries-s | 1 | fries 130, oil 8, cup 1
+fries-m | 1 | fries 190, oil 11, cup 1
+fries-l | 1 | fries 280, oil 16, cup 1
+nuggets | 1 | nuggets 130, oil 8, ketchup 25, cup 1
+onion | 1 | onionrings 140, oil 9, cup 1
+chili-bites | 1 | chilibites 140, oil 9, cup 1
+mozza-sticks | 1 | mozzasticks 150, oil 9, cup 1
+fingers | 1 | fingers 160, oil 10, cup 1
+wings | 1 | wings 280, bbq 40, oil 15, cup 1
+tenders | 1 | tenders 170, oil 11, cup 1
+bowl-small | 0.7 | fries 110, cheese 50, oil 7, bowl 1
+bowl-medium | 1 | fries 150, cheese 65, oil 9, bowl 1
+bowl-large | 0.8 | fries 180, cheese 80, oil 11, bowl 1
+bowl-zidane | 1 | fries 150, ham 60, mozza 40, cheese 65, oil 9, bowl 1
+bowl-mozza | 1 | fries 150, mozza 70, peppers 30, cheese 65, oil 9, bowl 1
+tortilla-crispy | 1 | tortilla 1, fingers 70, salad 25, cheese 25, oil 5, box 1
+tortilla-tipike | 1 | tortilla 1, doner 90, salad 30, tomato 30, garlic 25, box 1
+tortilla-cruncher | 1 | tortilla 1, peppers 70, tomato 40, salad 30, mozza 40, box 1
+teriyaki-rice | 1 | rice 130, tenders 120, teriyaki 50, oil 8, bowl 1
+green-bite | 1 | salad 140, tomato 60, tenders 80, garlic 30, oil 5, bowl 1
+churros-lotus | 1 | churros 110, lotus 35, oil 8, cup 1
+churros-oreo | 1 | churros 110, oreo 35, oil 8, cup 1
+sauce-garlic | 1 | garlic 40
+sauce-sriracha | 1 | sriracha 40
+sauce-bbq | 1 | bbq 40
+sauce-cocktail | 1 | cocktail 40
+sauce-mayo | 1 | mayo 40
+sauce-ketchup | 1 | ketchup 40
+sauce-trio | 1 | garlic 40, bbq 40, cocktail 40
+pepsi | 1 | pepsi 1
+pepsi-max | 1 | pepsimax 1
+seven-up | 1 | sevenup 1
+ivi-orange | 1 | ivi 1
+ivi-lemon | 1 | ivi 1
+ivi-strawberry | 1 | ivi 1
+ivi-ricoco | 1 | ivi 1
+lipton-peach | 1 | lipton 1
+lipton-lemon | 1 | lipton 1
+lipton-raspberry | 1 | lipton 1
+redbull | 1 | redbull 1
+water | 1 | water 1
+glina | 1 | water 1
+drinks-5 | 1 | +pepsi 5
+small-menu | 0.7 | +small 1, +fries-s 1
+medium-menu | 1 | +medium 1, +fries-s 1
+large-menu | 0.8 | +large 1, +fries-s 1
+eiffel-menu | 0.9 | +eiffel 1, +fries-s 1
+zidane-menu | 1 | +zidane 1, +fries-s 1
+magnifique-menu | 1 | +magnifique 1, +fries-s 1
+golden-menu | 1 | +golden 1, +fries-s 1
+raclette-menu | 1 | +raclette 1, +fries-s 1
+veggie-menu | 1 | +veggie 1, +fries-s 1
+bowl-small-menu | 0.7 | +bowl-small 1
+bowl-medium-menu | 1 | +bowl-medium 1
+bowl-large-menu | 0.8 | +bowl-large 1
+bowl-zidane-menu | 1 | +bowl-zidane 1
+bowl-mozza-menu | 1 | +bowl-mozza 1
+teriyaki-rice-meal | 1 | +teriyaki-rice 1
+tortilla-crispy-menu | 1 | +tortilla-crispy 1, +fries-s 1
+tortilla-tipike-menu | 1 | +tortilla-tipike 1, +fries-s 1
+tortilla-cruncher-menu | 1 | +tortilla-cruncher 1, +fries-s 1
+happy-kids | 1 | nuggets 90, oil 12, cup 1, +fries-s 1
+big-crunch-box | 1 | +medium 1, +mozza-sticks 1, +pepsi 1
+zidane-crunch | 1 | +zidane 1, +mozza-sticks 1, +pepsi 1
+double-crunch | 1 | +medium 2, +mozza-sticks 1, +pepsi 2
+prime-night | 1 | +zidane 1, +medium 1, +pepsi 2

@@ -48,6 +48,8 @@ app:
     prefixes: ${SMS_PREFIXES:+355,+383,+389,+382,+39,+30,+49,+44}
   push:
     enabled: ${PUSH_ENABLED:true}
+    # Adresa që shërbimet e njoftimeve përdorin nëse ka problem me dërgimet tona. Pranon https: ose mailto:.
+    contact: ${PUSH_CONTACT:https://example.com}
   # Origjinat e lejuara për shfletuesin (paneli, kasa, aplikacionet në web)
   cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:8081,http://localhost:8082,tauri://localhost,http://tauri.localhost}
   # Përdoruesi i parë i qendrës. Krijohet vetëm kur baza nuk ka asnjë person.

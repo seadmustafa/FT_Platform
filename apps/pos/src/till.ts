@@ -232,8 +232,11 @@ export class Till {
   }
 
   private async run() {
+    // Shitja e bërë në çastin kur ra rrjeti nuk e dinte ende: ajo që pret kur arka është pa lidhje shënohet si e tillë.
+    const late = new Set(this.state.offlineSince ? this.state.waiting.map((j) => j.seq) : []);
     while (this.state.waiting.length) {
-      const job = this.state.waiting[0]!;
+      const next = this.state.waiting[0]!;
+      const job = late.has(next.seq) && next.path === '/api/pos/sales' ? { ...next, body: { ...(next.body as object), offline: true } } : next;
       try {
         const reply = await this.send(job);
         await this.store.finish(job.seq!);

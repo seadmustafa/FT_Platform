@@ -28,7 +28,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Testet kalojnë nga API-ja e vërtetë te një Postgres i vërtetë. Çdo test krijon njerëzit e vet, sepse historiku nuk fshihet. */
-@SpringBootTest(properties = {"app.push.enabled=false", "app.offers.check-every=1h", "app.whatsapp.poll=1h", "app.fiscal.poll=1h", "app.whatsapp.app-secret=sekret-prove", "app.whatsapp.verify-token=verifikim-prove"})
+@SpringBootTest(properties = {"app.push.enabled=false", "app.offers.check-every=1h", "app.whatsapp.poll=1h", "app.fiscal.poll=1h", "app.alerts.check-every=1h", "app.alerts.push-every=1h", "app.whatsapp.app-secret=sekret-prove", "app.whatsapp.verify-token=verifikim-prove"})
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {
     @ServiceConnection
@@ -88,6 +88,19 @@ public abstract class IntegrationTest {
     /** Filiali rri hapur gjithë ditën, që testi të mos varet nga ora kur niset. */
     protected void alwaysOpen(long branch) {
         db.sql("update branch_hours set opens = '00:00', closes = '00:00' where branch_id = ?").param(branch).update();
+    }
+
+    /** Filial i ri, për testet që numërojnë ose mbledhin. */
+    protected long newBranch() {
+        String code = "T" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        long id = db.sql("insert into branch (legal_entity_id, code, name) values (1, ?, ?) returning id").params(code, code).query(Long.class).single();
+        db.sql("insert into branch_hours (branch_id, weekday, opens, closes) select ?, weekday, '00:00', '00:00' from branch_hours where branch_id = 1").param(id).update();
+        db.sql("update branch set online_ordering = true where id = ?").param(id).update();
+        return id;
+    }
+
+    protected Reply order(String token, long branch, String channel, long product, int quantity, Long... options) {
+        return post("/api/orders", token, Map.of("branchId", branch, "channel", channel, "fulfilment", "PICKUP", "lines", List.of(Map.of("productId", product, "quantity", quantity, "optionIds", List.of(options)))));
     }
 
     protected Reply get(String path, String token) {
