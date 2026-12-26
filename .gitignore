@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+.expo/
+*.log
+.env
+.env.local
+test-results/
+playwright-report/
+.idea/
+.vscode/
+.DS_Store

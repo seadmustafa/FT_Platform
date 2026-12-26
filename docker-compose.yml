@@ -1,0 +1,26 @@
+# E gjithë platforma në një server. Vlerat sekrete vijnë nga .env (shih .env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_DB: frenchtacos, POSTGRES_USER: frenchtacos, POSTGRES_PASSWORD: "${DB_PASSWORD:?}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U frenchtacos"], interval: 5s, retries: 12 }
+  backend:
+    build: backend
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/frenchtacos
+      DB_PASSWORD: ${DB_PASSWORD}
+      SPRING_PROFILES_ACTIVE: ${PROFILE:-}
+      BOOTSTRAP_USERNAME: ${BOOTSTRAP_USERNAME:-}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:-}
+  web:
+    build: { context: ., dockerfile: deploy/web.Dockerfile }
+    restart: unless-stopped
+    depends_on: [backend]
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS:-:80}" }
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+volumes: { db: {}, caddy: {} }
