@@ -34,7 +34,7 @@
 
 **Një person merr çdo rast të ndjeshëm.** Alergjitë, ankesat, rimbursimet, zëri, fotot dhe çdo gabim i AI-së i kalojnë stafit. Kur shkruan stafi, asistenti hesht derisa t'i kthehet biseda.
 
-**Çfarë i dërgohet Claude.** Menuja, emri i klientit dhe mesazhet e bisedës; numri i telefonit jo, përveç kur klienti e shkruan vetë. Claude Opus 5.6 kërkon ruajtje 30-ditore te Anthropic. Nëse filtri i sigurisë refuzon një mesazh, provohet një model tjetër (`fallbacks`). Bisedat te ne fshihen 90 ditë pas mesazhit të fundit.
+**Çfarë i dërgohet Claude.** Menuja, emri i klientit dhe mesazhet e bisedës; numri i telefonit jo, përveç kur klienti e shkruan vetë. Modeli fillestar është Claude Haiku 5.5, më i liri; `AI_MODEL` e ndryshon pa prekur kodin. Nëse filtri i sigurisë refuzon një mesazh, bisedën e merr stafi (me Sonnet provohet më parë një model tjetër). Bisedat te ne fshihen 90 ditë pas mesazhit të fundit.
 
 **Dritarja 24-orëshe.** WhatsApp lejon tekst të lirë vetëm deri në 24 orë pas mesazhit të fundit të klientit. Për më vonë duhen mesazhe model të miratuara nga Meta, që ende nuk janë ndërtuar.
 

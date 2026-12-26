@@ -66,12 +66,13 @@ class ClaudeInterpreter implements Interpreter {
 
     @Override
     public Answer interpret(Context context) {
-        var params = MessageCreateParams.builder()
+        var request = MessageCreateParams.builder();
+        // Nëse filtri i sigurisë refuzon gabimisht një mesazh të zakonshëm, përgjigjet një model tjetër. Haiku nuk e ka këtë mundësi; atje bisedën e merr stafi.
+        if (!model.contains("haiku")) request.addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01).fallbacksDefault();
+        var params = request
             .model(model)
             .maxTokens(4000L)
             .outputConfig(AnswerOut.class, BetaOutputConfig.Effort.LOW)
-            // Nëse filtri i sigurisë refuzon gabimisht një mesazh të zakonshëm, përgjigjet një model tjetër në vend që klienti të mbetet pa përgjigje.
-            .addBeta(AnthropicBeta.SERVER_SIDE_FALLBACK_2026_07_01).fallbacksDefault()
             .systemOfBetaTextBlockParams(List.of(BetaTextBlockParam.builder().text(RULES + menu(context)).cacheControl(BetaCacheControlEphemeral.builder().ttl(BetaCacheControlEphemeral.Ttl.TTL_1H).build()).build()))
             .addUserMessage(situation(context))
             .build();

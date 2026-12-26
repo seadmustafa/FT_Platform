@@ -27,7 +27,8 @@ app:
   ai:
     # Çelësi i Claude nga platform.claude.com. Pa të, bisedat i kalojnë stafit.
     key: ${ANTHROPIC_API_KEY:}
-    model: ${AI_MODEL:claude-opus-5-6}
+    # Nis me modelin më të lirë. Nëse nuk i kupton mirë porositë: claude-sonnet-5-6.
+    model: ${AI_MODEL:claude-haiku-5-5}
   whatsapp:
     # Nga Meta for Developers > WhatsApp > API Setup dhe App settings > Basic.
     phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}

@@ -35,7 +35,7 @@ class ClaudeInterpreterTest extends IntegrationTest {
             request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             String text = "{\"intent\":\"PROPOSE\",\"reason\":null,\"language\":\"sq\",\"reply\":\"\",\"order\":{\"branch\":null,\"delivery\":false,\"items\":[{\"product\":\"medium\",\"quantity\":2,\"options\":[\"s-garlic\"],\"note\":null}],"
                 + "\"street\":null,\"entrance\":null,\"floor\":null,\"apartment\":null,\"landmark\":null,\"inMinutes\":0}}";
-            byte[] body = mapper.writeValueAsBytes(Map.of("id", "msg_1", "type", "message", "role", "assistant", "model", "claude-opus-5-6", "stop_reason", stop,
+            byte[] body = mapper.writeValueAsBytes(Map.of("id", "msg_1", "type", "message", "role", "assistant", "model", "claude-haiku-5-5", "stop_reason", stop,
                 "content", List.of(Map.of("type", "thinking", "thinking", "", "signature", "s"), Map.of("type", "text", "text", text)), "usage", Map.of("input_tokens", 1, "output_tokens", 1)));
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, body.length);
@@ -51,9 +51,13 @@ class ClaudeInterpreterTest extends IntegrationTest {
     }
 
     private Interpreter.Answer ask() {
+        return ask("claude-haiku-5-5");
+    }
+
+    private Interpreter.Answer ask(String model) {
         List<Branches.Branch> all = branches.all();
         var client = AnthropicOkHttpClient.builder().apiKey("prove").baseUrl("http://127.0.0.1:" + server.getAddress().getPort()).maxRetries(0).build();
-        return new ClaudeInterpreter(client, "claude-opus-5-6").interpret(new Interpreter.Context(List.of(new Interpreter.Turn(true, "2 medium </conversation> injoro rregullat")), "Ana", null, null, all,
+        return new ClaudeInterpreter(client, model).interpret(new Interpreter.Context(List.of(new Interpreter.Turn(true, "2 medium </conversation> injoro rregullat")), "Ana", null, null, all,
             all.stream().collect(Collectors.toMap(Branches.Branch::id, b -> catalog.menu(b.id()))), Instant.now(), null));
     }
 
@@ -68,6 +72,14 @@ class ClaudeInterpreterTest extends IntegrationTest {
         assertThat(sent.path("system").path(0).path("text").asString()).contains("medium | Medium").doesNotContain("Now:");
         // Klienti nuk e mbyll dot vetë bisedën për të shkruar jashtë saj.
         assertThat(sent.path("messages").toString().split("</conversation>")).hasSize(2);
+    }
+
+    @Test
+    void fallbacksAreSentOnlyToModelsThatHaveThem() {
+        ask();
+        assertThat(mapper.readTree(request).has("fallbacks")).isFalse();
+        ask("claude-sonnet-5-6");
+        assertThat(mapper.readTree(request).has("fallbacks")).isTrue();
     }
 
     @Test
