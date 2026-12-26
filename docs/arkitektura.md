@@ -1,0 +1,28 @@
+# Vendimet e arkitekturës
+
+**Një server, jo mikroshërbime.** Shtatë filiale dhe disa qindra porosi në ditë i mban lehtë një Spring Boot me një PostgreSQL. Modulet (`order`, `catalog`, `staff`…) janë paketa të ndara, që të mund të nxirren më vonë nëse duhet.
+
+**SQL i drejtpërdrejtë, pa ORM.** Rregullat më të rëndësishme (historiku, çmimet me datë) jetojnë në bazë. `JdbcClient` i mban pyetjet të dukshme dhe raportet të thjeshta.
+
+**Historiku mbrohet nga baza, jo nga butonat.** Triggerat e PostgreSQL ndalojnë `UPDATE`, `DELETE` dhe `TRUNCATE` te porositë, rreshtat e tyre, anulimet, çmimet dhe `audit_log`. Anulimi shton një dokument korrigjues; porosia mbetet. Kufiri i kësaj mbrojtjeje: kush zotëron vetë bazën (superuser) mund t'i heqë triggerat, prandaj fjalëkalimi i bazës i takon vetëm atij që mban serverin, dhe kopjet rezervë ruhen veçmas.
+
+**Çmimi del vetëm nga serveri.** Aplikacionet dërgojnë produktin dhe zgjedhjet. Shuma që tregojnë është paraprake.
+
+**Porosia ka ID nga pajisja.** Dërgimi i dytë i së njëjtës porosi kthen të parën. Kjo e bën të sigurt punën me internet të dobët dhe punën offline.
+
+**Numrat 1–59 për arkën, 60–99 për porositë nga larg.** Arka mund të japë numra pa internet pa u përplasur me aplikacionin ose WhatsApp-in.
+
+**Sesione në bazë, jo JWT.** Kur dikush largohet nga puna, hyrja i mbyllet në çast. Tokenët ruhen vetëm si hash.
+
+**Dita e punës fillon në 05:00.** Rr. Mine Peza mbyllet në 02:00; ajo shitje i përket ditës së mëparshme.
+
+**NIPT-i.** Çdo filial lidhet me një subjekt. Një subjekt për të gjithë, ose një për çdo pronar: sistemi i mban të dyja pa ndryshuar kodin.
+
+**Serveri flet me kode, jo me fjali.** Gabimi vjen si `second_person_required` dhe përkthehet në aplikacion.
+
+## Çfarë duhet konfirmuar nga klienti
+
+- Mishrat, salcat dhe sa mishra lejon çdo madhësi. Emrat dhe çmimet vijnë nga faqja publike në Wolt (Komuna e Parisit, dhjetor 2026).
+- Orari i saktë i çdo filiali, sidomos i premteve dhe fundjavave.
+- Emri dhe adresa e filialit të shtatë.
+- Kufiri 1.000 L për anulimin me dy persona dhe tarifa 200 L e dërgesës.

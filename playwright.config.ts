@@ -1,0 +1,12 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/** Kërkon serverin me profilin demo në portën 8080. Aplikacionet i nis vetë. */
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 45_000,
+  fullyParallel: true,
+  retries: process.env.CI ? 1 : 0,
+  use: { launchOptions: { executablePath: process.env.CHROMIUM_PATH }, locale: 'sq-AL', timezoneId: 'Europe/Tirane', screenshot: 'only-on-failure', trace: 'retain-on-failure' },
+  projects: [{ name: 'panel', testMatch: 'panel.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:5173' } }],
+  webServer: [{ command: 'npm run dev -w @ft/panel', url: 'http://localhost:5173', reuseExistingServer: true }],
+});

@@ -1,0 +1,38 @@
+spring:
+  application.name: french-tacos-platform
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/frenchtacos}
+    username: ${DB_USER:frenchtacos}
+    password: ${DB_PASSWORD:frenchtacos}
+  jackson:
+    default-property-inclusion: non_null
+  mvc.problemdetails.enabled: true
+  servlet.multipart.max-file-size: 8MB
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management.endpoints.web.exposure.include: health
+
+# Dokumentimi i API-së: i fikur, përveç kur ndizet me API_DOCS=true ose me profilin demo.
+springdoc:
+  swagger-ui:
+    path: /docs
+    enabled: ${API_DOCS:false}
+  api-docs.enabled: ${API_DOCS:false}
+
+app:
+  # Origjinat e lejuara për shfletuesin (paneli, kasa, aplikacionet në web)
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:8081,http://localhost:8082,tauri://localhost,http://tauri.localhost}
+  # Përdoruesi i parë i qendrës. Krijohet vetëm kur baza nuk ka asnjë person.
+  bootstrap:
+    username: ${BOOTSTRAP_USERNAME:}
+    password: ${BOOTSTRAP_PASSWORD:}
+
+---
+spring.config.activate.on-profile: demo
+springdoc:
+  swagger-ui.enabled: true
+  api-docs.enabled: true

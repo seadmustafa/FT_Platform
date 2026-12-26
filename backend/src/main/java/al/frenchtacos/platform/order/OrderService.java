@@ -1,0 +1,196 @@
+package al.frenchtacos.platform.order;
+
+import al.frenchtacos.platform.auth.Permission;
+import al.frenchtacos.platform.auth.StaffUser;
+import al.frenchtacos.platform.branch.Branches;
+import al.frenchtacos.platform.common.ApiException;
+import al.frenchtacos.platform.common.Audit;
+import al.frenchtacos.platform.common.BusinessTime;
+import al.frenchtacos.platform.common.Json;
+import al.frenchtacos.platform.common.Settings;
+import al.frenchtacos.platform.order.OrderModel.*;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** I vetmi vend ku krijohen dhe lëvizin porositë, për çdo kanal. */
+@Service
+public class OrderService {
+    /** Kanalet ku stafi e pranon porosinë para se të hyjë në kuzhinë. */
+    private static final Set<Channel> NEEDS_ACCEPTANCE = EnumSet.of(Channel.APP, Channel.WHATSAPP);
+    private final JdbcClient db;
+    private final Json json;
+    private final Orders orders;
+    private final Pricing pricing;
+    private final Branches branches;
+    private final Settings settings;
+    private final Audit audit;
+    private final BusinessTime time;
+    private final ApplicationEventPublisher events;
+
+    OrderService(JdbcClient db, Json json, Orders orders, Pricing pricing, Branches branches, Settings settings, Audit audit, BusinessTime time, ApplicationEventPublisher events) {
+        this.db = db;
+        this.json = json;
+        this.orders = orders;
+        this.pricing = pricing;
+        this.branches = branches;
+        this.settings = settings;
+        this.audit = audit;
+        this.time = time;
+        this.events = events;
+    }
+
+    /** Publikohet brenda transaksionit sa herë ndryshon gjendja e një porosie. */
+    public record StatusChanged(Order order, Status from) {}
+
+    @Transactional
+    public Order place(OrderInput in, StaffUser by) {
+        UUID id = in.id() == null ? UUID.randomUUID() : in.id();
+        // E njëjta porosi e dërguar dy herë (rrjet i dobët) kthen porosinë e parë.
+        db.sql("select pg_advisory_xact_lock(hashtextextended(?, 0))").param(id.toString()).query(rs -> {});
+        Optional<Order> existing = orders.find(id);
+        if (existing.isPresent()) {
+            if (existing.get().branchId() != in.branchId()) throw ApiException.conflict("already_exists");
+            return existing.get();
+        }
+        if (in.fulfilment() == Fulfilment.DELIVERY && (in.address() == null || in.customerPhone() == null || in.customerPhone().isBlank())) {
+            throw ApiException.bad("delivery_details_required");
+        }
+        if (!branches.get(in.branchId()).active()) throw ApiException.bad("branch_closed");
+
+        List<PricedLine> lines = pricing.price(in.branchId(), in.lines());
+        int subtotal = lines.stream().mapToInt(PricedLine::total).sum();
+        int fee = in.fulfilment() == Fulfilment.DELIVERY ? settings.integer("delivery.fee") : 0;
+        int total = subtotal + fee;
+        if (in.cashTendered() != null && in.cashTendered() < total) throw ApiException.bad("cash_too_low", Map.of("total", total));
+
+        Instant now = time.now();
+        Status status = NEEDS_ACCEPTANCE.contains(in.channel()) ? Status.PENDING : Status.PREPARING;
+        int number = nextNumber(in.branchId(), in.channel());
+        db.sql("""
+                insert into orders (id, branch_id, number, business_day, channel, fulfilment, status, customer_name, customer_phone, address, note,
+                  subtotal, delivery_fee, total, payment_method, cash_tendered, created_by, created_at, accepted_at)
+                values (:id, :branch, :number, :day, :channel, :fulfilment, :status, :name, :phone, cast(:address as jsonb), :note,
+                  :subtotal, :fee, :total, :payment, :tendered, :by, :now, cast(:accepted as timestamptz))""")
+            .param("id", id).param("branch", in.branchId()).param("number", number).param("day", BusinessTime.dayOf(now)).param("channel", in.channel().name())
+            .param("fulfilment", in.fulfilment().name()).param("status", status.name()).param("name", in.customerName()).param("phone", in.customerPhone())
+            .param("address", json.write(in.address())).param("note", in.note()).param("subtotal", subtotal).param("fee", fee).param("total", total)
+            .param("payment", (in.paymentMethod() == null ? Payment.CASH : in.paymentMethod()).name()).param("tendered", in.cashTendered())
+            .param("by", by == null ? null : by.id()).param("now", Orders.ts(now)).param("accepted", status == Status.PENDING ? null : Orders.ts(now)).update();
+        int line = 1;
+        for (PricedLine l : lines) {
+            db.sql("insert into order_item (order_id, line, product_id, name, quantity, unit_price, vat_rate, options, note) values (?, ?, ?, cast(? as jsonb), ?, ?, ?, cast(? as jsonb), ?)")
+                .params(id, line++, l.productId(), json.write(l.name()), l.quantity(), l.unitPrice(), l.vatRate(), json.write(l.options()), l.note()).update();
+        }
+        return changed(id, null, status, by, Map.of());
+    }
+
+    /**
+     * Numrat 1-59 janë për arkën, 60-99 për porositë nga larg. Kështu arka mund të japë numra edhe pa internet,
+     * pa u përplasur me porositë që vijnë ndërkohë nga aplikacioni ose WhatsApp.
+     */
+    private int nextNumber(long branchId, Channel channel) {
+        boolean counter = channel == Channel.COUNTER;
+        int from = counter ? 1 : 60;
+        int to = counter ? 59 : 99;
+        int number = db.sql("""
+                insert into order_counter values (:branch, :band, :from)
+                on conflict (branch_id, band) do update set last_number = case when order_counter.last_number >= :to then :from else order_counter.last_number + 1 end
+                returning last_number""")
+            .param("branch", branchId).param("band", counter ? "COUNTER" : "REMOTE").param("from", from).param("to", to).query(Integer.class).single();
+        Set<Integer> busy = Set.copyOf(db.sql("select distinct number from orders where branch_id = ? and status in ('PENDING','PREPARING','READY','OUT_FOR_DELIVERY') and created_at > now() - interval '1 day'")
+            .param(branchId).query(Integer.class).list());
+        int free = number;
+        for (int i = 0; i <= to - from && busy.contains(free); i++) free = free >= to ? from : free + 1;
+        if (free != number) {
+            db.sql("update order_counter set last_number = ? where branch_id = ? and band = ?").params(free, branchId, counter ? "COUNTER" : "REMOTE").update();
+        }
+        return free;
+    }
+
+    @Transactional
+    public Order accept(UUID id, int minutes, StaffUser by) {
+        Order order = lock(id, by);
+        require(order, Status.PENDING);
+        Instant now = time.now();
+        db.sql("update orders set status = 'PREPARING', accepted_at = ?, promised_at = ? where id = ?")
+            .params(Orders.ts(now), Orders.ts(now.plus(Duration.ofMinutes(minutes))), id).update();
+        return changed(id, order.status(), Status.PREPARING, by, Map.of("minutes", minutes));
+    }
+
+    @Transactional
+    public Order reject(UUID id, String reason, StaffUser by) {
+        Order order = lock(id, by);
+        require(order, Status.PENDING);
+        db.sql("update orders set status = 'REJECTED', reject_reason = ? where id = ?").params(reason, id).update();
+        audit.record("order.rejected", String.valueOf(order.number()), order.branchId(), by == null ? null : by.id(), null, null, Map.of("reason", reason, "total", order.total()));
+        return changed(id, order.status(), Status.REJECTED, by, Map.of("reason", reason));
+    }
+
+    @Transactional
+    public Order ready(UUID id, StaffUser by) {
+        Order order = lock(id, by);
+        require(order, Status.PREPARING);
+        db.sql("update orders set status = 'READY', ready_at = ? where id = ?").params(Orders.ts(time.now()), id).update();
+        return changed(id, order.status(), Status.READY, by, Map.of());
+    }
+
+    @Transactional
+    public Order complete(UUID id, StaffUser by) {
+        Order order = lock(id, by);
+        require(order, Status.READY, Status.OUT_FOR_DELIVERY);
+        db.sql("update orders set status = 'COMPLETED', completed_at = ? where id = ?").params(Orders.ts(time.now()), id).update();
+        return changed(id, order.status(), Status.COMPLETED, by, Map.of());
+    }
+
+    public record CancelInput(CancelReason reason, String note, FoodFate foodFate) {}
+
+    /** Anulimi mban porosinë, shton një dokument korrigjues dhe emrat e atij që kërkoi e atij që miratoi. */
+    @Transactional
+    public Order cancel(UUID id, CancelInput in, StaffUser requester, StaffUser approver) {
+        Order order = lock(id, requester);
+        if (order.status() == Status.CANCELLED || order.status() == Status.REJECTED) throw ApiException.conflict("order_closed");
+        if (!approver.can(Permission.APPROVE_CANCEL) || !approver.sees(order.branchId())) throw ApiException.forbidden("approver_not_allowed");
+        boolean twoPeople = settings.flag("cancel.alwaysTwoPeople") || order.total() > settings.integer("cancel.secondPersonOver");
+        if (twoPeople && approver.id() == requester.id()) throw ApiException.bad("second_person_required");
+
+        String document = order.number() + "-K";
+        db.sql("insert into order_cancellation (order_id, document_no, reason, note, food_fate, refund, requested_by, approved_by, at) values (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+            .params(id, document, in.reason.name(), in.note, in.foodFate.name(), order.total(), requester.id(), approver.id(), Orders.ts(time.now())).update();
+        db.sql("update orders set status = 'CANCELLED' where id = ?").param(id).update();
+        audit.record("order.cancelled", String.valueOf(order.number()), order.branchId(), requester.id(), approver.id(),
+            Map.of("total", order.total(), "status", order.status()), Map.of("total", 0, "document", document, "reason", in.reason));
+        return changed(id, order.status(), Status.CANCELLED, requester, Map.of("reason", in.reason, "document", document));
+    }
+
+    public Order lock(UUID id, StaffUser by) {
+        db.sql("select 1 from orders where id = ? for update").param(id).query(Integer.class).optional().orElseThrow(ApiException::notFound);
+        Order order = orders.get(id);
+        if (by != null) by.requireBranch(order.branchId());
+        return order;
+    }
+
+    public static void require(Order order, Status... allowed) {
+        if (!List.of(allowed).contains(order.status())) {
+            throw new ApiException(org.springframework.http.HttpStatus.CONFLICT, "wrong_status", Map.of("status", order.status()));
+        }
+    }
+
+    /** Shënon kalimin në historik dhe njofton pjesët e tjera. Thirret pas çdo ndryshimi të gjendjes. */
+    public Order changed(UUID id, Status from, Status to, StaffUser by, Map<String, ?> detail) {
+        db.sql("insert into order_event (order_id, from_status, to_status, staff_id, detail, at) values (?, ?, ?, ?, cast(? as jsonb), ?)")
+            .params(id, from == null ? null : from.name(), to.name(), by == null ? null : by.id(), json.write(detail), Orders.ts(time.now())).update();
+        Order order = orders.get(id);
+        events.publishEvent(new StatusChanged(order, from));
+        return order;
+    }
+}
