@@ -2,248 +2,248 @@
 
 # French Tacos
 
-**Një platformë për të 7 filialet në Tiranë: nga porosia e klientit te kuponi, kuzhina, motoristi dhe raporti i pronarit.**
+**One platform for all 7 branches in Tirana: from the customer's order to the receipt, the kitchen, the courier and the owner's report.**
 
 <a href="https://github.com/seadmustafa/FT_Platform/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/seadmustafa/FT_Platform/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-<img alt="Gjuhët sq en it" src="https://img.shields.io/badge/Gjuhët-sq%20en%20it-FFC72C?style=flat-square">
-<img alt="Pamja e çelët dhe e errët" src="https://img.shields.io/badge/Pamja-e%20çelët%20dhe%20e%20errët-24120D?style=flat-square">
-<img alt="Fiskalizimi vetëm provë" src="https://img.shields.io/badge/Fiskalizimi-vetëm%20provë-B3261E?style=flat-square">
-<img alt="Licenca MIT" src="https://img.shields.io/badge/Licenca-MIT-555555?style=flat-square">
+<img alt="Languages sq en it" src="https://img.shields.io/badge/Languages-sq%20en%20it-FFC72C?style=flat-square">
+<img alt="Theme light and dark" src="https://img.shields.io/badge/Theme-light%20and%20dark-24120D?style=flat-square">
+<img alt="Fiscalization test only" src="https://img.shields.io/badge/Fiscalization-test%20only-B3261E?style=flat-square">
+<img alt="License MIT" src="https://img.shields.io/badge/License-MIT-555555?style=flat-square">
 
-[Pse](#pse) · [Pamjet](#pamjet) · [Si funksionon](#si-funksionon) · [Teknologjitë](#teknologjitë) · [Cilësimet](#cilësimet) · [Gjendja](#gjendja) · [Nisja](docs/nisja.md) · [Vendimet](docs/arkitektura.md)
+[Why](#why) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Technology](#technology) · [Configuration](#configuration) · [Status](#status) · [Getting started](docs/getting-started.md) · [Decisions](docs/architecture.md)
 
-<p><img src="docs/pamje/paneli.webp" alt="Paneli i qendrës: xhiroja e ditës, filialet dhe çfarë kërkon vëmendje" width="900"></p>
+<p><img src="docs/screenshots/panel.webp" alt="Head office panel: today's revenue, the branches and what needs attention" width="900"></p>
 
 </div>
 
 > [!NOTE]
-> Emrat, porositë dhe shifrat në pamje janë të dhëna prove. Logoja është e përkohshme.
+> Names, orders and figures in the screenshots are sample data. The logo is a placeholder.
 
-## Pse
+## Why
 
-Rrjeti ka 7 filiale me pronarë të ndryshëm, por klienti sheh një emër të vetëm. Porositë vijnë nga arka, telefoni, WhatsApp-i, aplikacioni dhe Wolt. Kur çdo filial i mban veç, askush nuk e di sa u shit, çfarë mungon dhe pse u anulua një porosi. Platforma i mbledh në një vend.
+The network has 7 branches with different owners, but customers see a single brand. Orders come from the counter, the phone, WhatsApp, the app and Wolt. When each branch keeps its own records, nobody knows how much was sold, what is running out or why an order was cancelled. The platform brings it all into one place.
 
-| Problemi | Si zgjidhet |
+| Problem | How it is solved |
 |---|---|
-| Çdo filial ka emra e çmime të ndryshme | Një katalog qendror, me disponueshmëri dhe çmime për filial |
-| Anulimet zhduken | Anulimi është dokument më vete. Baza e të dhënave nuk lejon fshirje nga historiku |
-| Bie interneti dhe ndalet puna | Arka shet, printon dhe numëron pa internet, pastaj i dërgon vetë |
-| Porositë në WhatsApp shkruhen me dorë | Asistenti e kthen bisedën në porosi, stafi vetëm e pranon |
-| Çdo filial kërkon motoristin e vet | Motoristë të përbashkët. Oferta i shkon atij që arrin më shpejt |
-| Fitimi dihet në fund të muajit | Receta, stoku dhe shpenzimet japin sa mbetet çdo ditë |
+| Every branch has different names and prices | One central menu, with availability and prices per branch |
+| Cancellations disappear | A cancellation is its own document. The database does not allow deleting history |
+| The internet goes down and work stops | The till sells, prints and numbers orders offline, then sends them by itself |
+| WhatsApp orders are typed in by hand | The assistant turns the conversation into an order; staff only accept it |
+| Each branch looks for its own courier | Shared couriers. The offer goes to whoever can get there first |
+| Profit is known only at the end of the month | Recipes, stock and expenses show what is left every day |
 
-### Për kë është
+### Who it is for
 
-| Kush | Çfarë përdor | Çfarë bën |
+| Who | What they use | What they do |
 |---|---|---|
-| **Klienti** | Aplikacioni ose WhatsApp | Porosit, ndjek porosinë, mbledh pikë, vlerëson |
-| **Arkëtari** | Arka | Shet, pranon porosi, mban sirtarin |
-| **Kuzhina** | Ekrani i kuzhinës dhe i sallës | Gatuan sipas radhës, numri thirret me zë |
-| **Motoristi** | Aplikacioni i motoristit | Pranon, dorëzon, sjell paratë |
-| **Përgjegjësi** | Paneli | Drejton një filial: stokun, turnet, dërgesat, anulimet |
-| **Pronari** | Paneli në kompjuter ose telefon | Sheh vetëm filialet e veta: xhiron, raportet, njoftimet |
-| **Qendra** | Paneli | Katalogun, recetat, stafin, ofertat dhe rregullat e rrjetit |
+| **Customer** | App or WhatsApp | Orders, tracks the order, collects points, leaves a review |
+| **Cashier** | Till | Sells, accepts orders, looks after the cash drawer |
+| **Kitchen** | Kitchen and hall screens | Cooks in order; the number is called out loud |
+| **Courier** | Courier app | Accepts, delivers, brings back the money |
+| **Manager** | Panel | Runs one branch: stock, shifts, deliveries, cancellations |
+| **Owner** | Panel on computer or phone | Sees only their own branches: revenue, reports, alerts |
+| **Head office** | Panel | Menu, recipes, staff, offers and the network's rules |
 
-## Pamjet
+## Screenshots
 
-### Aplikacioni i klientit
+### Customer app
 
-Zakonshmja me një prekje, tacos-i sipas dëshirës, porosia live dhe pikët.
+The usual order in one tap, tacos built to taste, live tracking and points.
 
-<p><img src="docs/pamje/klienti.webp" alt="Kreu, ndërtimi i tacos-it, ndjekja e porosisë dhe pikët" width="100%"></p>
+<p><img src="docs/screenshots/customer.webp" alt="Home, building a tacos, order tracking and points" width="100%"></p>
 
-### Arka, kuzhina dhe salla
+### Till, kitchen and hall
 
-Tre ekrane nga i njëjti program. Numri kalon nga arka te kuzhina dhe thirret në sallë.
+Three screens from one program. The number moves from the till to the kitchen and is called in the hall.
 
-<p><img src="docs/pamje/arka.webp" alt="Arka me produktet dhe porosinë në vazhdim" width="100%"></p>
+<p><img src="docs/screenshots/till.webp" alt="The till with products and an order in progress" width="100%"></p>
 
-| Kuzhina | Salla |
+| Kitchen | Hall |
 |---|---|
-| <img src="docs/pamje/kuzhina.webp" alt="Bonat e kuzhinës me minutat e pritjes"> | <img src="docs/pamje/salla.webp" alt="Ekrani i sallës me numrat gati"> |
+| <img src="docs/screenshots/kitchen.webp" alt="Kitchen tickets with waiting minutes"> | <img src="docs/screenshots/hall.webp" alt="Hall screen with the numbers that are ready"> |
 
-### Aplikacioni i motoristit
+### Courier app
 
-Një vendim në çdo ekran, me butona që shtypen edhe me doreza.
+One decision per screen, with large buttons for use on the road.
 
-<p><img src="docs/pamje/motoristi.webp" alt="Oferta, marrja në filial dhe dorëzimi" width="75%"></p>
+<p><img src="docs/screenshots/courier.webp" alt="The offer, pickup at the branch and delivery" width="75%"></p>
 
-### Paneli
+### Panel
 
-| Dërgesat e të gjitha filialeve | WhatsApp me asistent |
+| Deliveries across all branches | WhatsApp with an assistant |
 |---|---|
-| <img src="docs/pamje/dergesat.webp" alt="Motoristët në një vijë kohore"> | <img src="docs/pamje/whatsapp.webp" alt="Biseda me klientin dhe porosia që pret pranimin"> |
-| **Recetat dhe marzhi** | **Inventari dhe çfarë duhet porositur** |
-| <img src="docs/pamje/recetat.webp" alt="Produktet me çmim, kosto dhe marzh"> | <img src="docs/pamje/inventari.webp" alt="Numërimi i stokut"> |
+| <img src="docs/screenshots/deliveries.webp" alt="Couriers on a timeline"> | <img src="docs/screenshots/whatsapp.webp" alt="A customer conversation and an order awaiting acceptance"> |
+| **Recipes and margins** | **Inventory and what to order** |
+| <img src="docs/screenshots/recipes.webp" alt="Products with price, cost and margin"> | <img src="docs/screenshots/inventory.webp" alt="Stock count"> |
 
-Raporti i javës në anglisht dhe me pamje të errët:
+The weekly report, in dark mode:
 
-<p><img src="docs/pamje/raporti.webp" alt="Raporti i javës, anglisht, pamje e errët" width="100%"></p>
+<p><img src="docs/screenshots/report.webp" alt="Weekly report in dark mode" width="100%"></p>
 
-### Paneli në telefon
+### Panel on the phone
 
-E njëjta faqe, e shtuar te ekrani bazë. Majtas shqip, djathtas italisht.
+The same site, added to the home screen, in light and dark mode.
 
-<p><img src="docs/pamje/menaxheri.webp" alt="Xhiroja dhe njoftimet në telefon" width="50%"></p>
+<p><img src="docs/screenshots/manager.webp" alt="Revenue and one branch, on the phone" width="50%"></p>
 
-## Si funksionon
+## How it works
 
-### Sistemi
+### The system
 
-Një server i vetëm vendos çmimet, numrat dhe lejet. Aplikacionet janë dritaret e tij.
+A single server decides prices, numbers and permissions. The apps are windows onto it.
 
 ```mermaid
 flowchart TB
-  K["Aplikacioni<br/>i klientit"] --> C
-  M["Aplikacioni<br/>i motoristit"] --> C
-  A["Arka, kuzhina<br/>dhe salla"] --> C
-  P["Paneli"] --> C
-  C["Caddy: HTTPS dhe faqet"]
-  subgraph S["Serveri, Spring Boot"]
-    W["WhatsApp<br/>dhe asistenti"]
-    D["Dërgesat<br/>dhe njoftimet"]
-    O["Porositë, arka<br/>dhe fiskalizimi"]
-    R["Stoku, paratë<br/>dhe raportet"]
+  K["Customer<br/>app"] --> C
+  M["Courier<br/>app"] --> C
+  A["Till, kitchen<br/>and hall"] --> C
+  P["Panel"] --> C
+  C["Caddy: HTTPS and web pages"]
+  subgraph S["Spring Boot server"]
+    W["WhatsApp<br/>and assistant"]
+    D["Deliveries<br/>and notifications"]
+    O["Orders, till and<br/>fiscalization"]
+    R["Stock, money<br/>and reports"]
   end
   C --> W & D & O & R
   W --> META(["Meta"]) & AI(["Claude"])
-  D --> SMS(["Twilio, SMS"]) & PUSH(["Expo, Web Push"])
-  O --> FISK(["Fiskalizimi, provë"])
+  D --> SMS(["Twilio SMS"]) & PUSH(["Expo, Web Push"])
+  O --> FISK(["Fiscalization, test"])
   W & D & O & R --> DB[("PostgreSQL")]
 ```
 
-### Rruga e një porosie me dërgesë
+### The path of a delivery order
 
-Kuzhina dhe motoristi njoftohen në të njëjtën kohë, që ushqimi të mos presë.
+The kitchen and the courier are notified at the same time, so food does not wait.
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor K as Klienti
-  participant S as Serveri
-  participant F as Filiali
-  participant Z as Kuzhina
-  actor M as Motoristi
-  K->>S: Porosit nga aplikacioni ose WhatsApp
-  S->>S: Kontrollon menunë, llogarit shumën
-  S->>F: Porosia pret pranim
-  F->>S: E pranon, me minutat e gatimit
-  par Njëkohësisht
-    S->>Z: Bona në ekran
+  actor K as Customer
+  participant S as Server
+  participant F as Branch
+  participant Z as Kitchen
+  actor M as Courier
+  K->>S: Orders from the app or WhatsApp
+  S->>S: Checks the menu, calculates the total
+  S->>F: Order awaiting acceptance
+  F->>S: Accepts, with cooking minutes
+  par At the same time
+    S->>Z: Ticket on the screen
   and
-    S->>M: Oferta, 30 sekonda për përgjigje
+    S->>M: Offer, 30 seconds to answer
   end
-  M->>S: E pranon
-  Z->>S: Gati
-  M->>S: E mora, u nisa
-  S-->>K: Motoristi po vjen, me orën
-  M->>S: Mora paratë, u dorëzua
-  S->>S: Lëshon kuponin e provës
-  M->>F: Dorëzon zarfin e filialit
-  F->>S: E numëron dhe e pranon në sirtar
+  M->>S: Accepts
+  Z->>S: Ready
+  M->>S: Picked up, on the way
+  S-->>K: Courier is coming, with the time
+  M->>S: Money collected, delivered
+  S->>S: Issues the test receipt
+  M->>F: Hands over the branch's envelope
+  F->>S: Counts it and accepts it into the drawer
 ```
 
-### Gjendjet e porosisë
+### Order states
 
 ```mermaid
 stateDiagram-v2
-  state "Pret pranimin" as P
-  state "Në kuzhinë" as G
-  state "Gati" as R
-  state "Në rrugë" as O
-  state "E mbyllur" as C
-  state "E refuzuar" as X
-  state "E anuluar" as N
-  [*] --> P: aplikacioni, WhatsApp
-  [*] --> G: arka, telefoni
-  P --> G: pranohet
-  P --> X: refuzohet me arsye
-  G --> R: kuzhina
-  R --> C: merret në filial
-  R --> O: niset motoristi
-  O --> C: dorëzohet
-  O --> R: kthehet në filial
-  C --> N: anulohet me dokument korrigjues
+  state "Awaiting acceptance" as P
+  state "In the kitchen" as G
+  state "Ready" as R
+  state "On the way" as O
+  state "Completed" as C
+  state "Declined" as X
+  state "Cancelled" as N
+  [*] --> P: app, WhatsApp
+  [*] --> G: counter, phone
+  P --> G: accepted
+  P --> X: declined with a reason
+  G --> R: kitchen
+  R --> C: picked up at the branch
+  R --> O: courier sets off
+  O --> C: delivered
+  O --> R: returned to the branch
+  C --> N: cancelled with a correcting document
 ```
 
-Anulohet edhe një porosi që s'është mbyllur ende. Mbi 1.000 L duhen dy persona, dhe porosia mbetet gjithmonë në historik.
+An order that is not completed yet can be cancelled too. Above 1,000 L it takes two people, and the order always stays in the history.
 
-### Arka pa internet
+### The till without internet
 
-Rruga është e njëjta me rrjet dhe pa të, ndaj nuk ka një mënyrë rezervë që provohet vetëm ditën e keqe.
+The path is the same with and without a connection, so there is no backup mode that gets tested only on a bad day.
 
 ```mermaid
 flowchart LR
-  S["Shitja"] --> L[("Ruhet në arkë<br/>IndexedDB")]
-  L --> K["Kuponi dhe bona<br/>printohen"]
-  L --> Q["Radha e dërgimit"]
-  Q --> I{"Ka internet?"}
-  I -- po --> V["Serveri e regjistron<br/>një herë të vetme"]
-  I -- jo --> Q
-  V --> T["Raportet, stoku,<br/>fiskalizimi"]
+  S["Sale"] --> L[("Saved on the till<br/>IndexedDB")]
+  L --> K["Receipt and ticket<br/>are printed"]
+  L --> Q["Sending queue"]
+  Q --> I{"Online?"}
+  I -- yes --> V["The server records it<br/>exactly once"]
+  I -- no --> Q
+  V --> T["Reports, stock,<br/>fiscalization"]
 ```
 
-### Asistenti në WhatsApp
+### The WhatsApp assistant
 
-Claude kupton fjalinë. Çmimet dhe vendimet i merr serveri, dhe rastet e ndjeshme i merr një person.
+Claude understands the sentence. The server sets prices and makes decisions, and a person takes the sensitive cases.
 
 ```mermaid
 flowchart LR
-  T["Mesazhi i klientit"] --> A["Claude: produkte<br/>dhe qëllimi"]
-  A --> B{"Alergji, ankesë<br/>ose paqartësi?"}
-  B -- po --> H["Stafi e merr bisedën"]
-  B -- jo --> S["Serveri: menuja,<br/>shuma, përmbledhja"]
-  S --> K{"Klienti<br/>konfirmon?"}
-  K -- jo --> T
-  K -- po --> F["Filiali e pranon<br/>ose e refuzon"]
+  T["Customer's message"] --> A["Claude: products<br/>and intent"]
+  A --> B{"Allergy, complaint<br/>or unclear?"}
+  B -- yes --> H["Staff take over<br/>the conversation"]
+  B -- no --> S["Server: menu,<br/>total, summary"]
+  S --> K{"Customer<br/>confirms?"}
+  K -- no --> T
+  K -- yes --> F["The branch accepts<br/>or declines"]
 ```
 
-### Të dhënat kryesore
+### Main data
 
-Baza ka 66 tabela. Këto janë ato që mbajnë punën e përditshme.
+The database has 66 tables. These carry the daily work.
 
 ```mermaid
 erDiagram
-  SUBJEKTI ||--|{ FILIALI : "ka NIPT për"
-  FILIALI ||--o{ POROSIA : "gatuan"
-  KLIENTI |o--o{ POROSIA : "bën"
-  POROSIA ||--|{ RRESHTI : "përmban"
-  PRODUKTI ||--o{ RRESHTI : "shitet si"
-  PRODUKTI ||--o{ RECETA : "ka versione"
-  RECETA ||--|{ PERBERESI : "përdor"
-  PERBERESI ||--o{ LEVIZJA_E_STOKUT : "lëviz si"
-  POROSIA ||--o| ANULIMI : "mund të ketë"
-  POROSIA ||--o{ PAGESA : "paguhet me"
-  POROSIA ||--o{ KUPONI : "lëshon"
-  TURNI ||--o{ PAGESA : "mbledh"
-  POROSIA ||--o| DERGESA : "mund të ketë"
-  MOTORISTI ||--o{ DERGESA : "çon"
+  LEGAL_ENTITY ||--|{ BRANCH : "holds tax number for"
+  BRANCH ||--o{ ORDER : "cooks"
+  CUSTOMER |o--o{ ORDER : "places"
+  ORDER ||--|{ ORDER_LINE : "contains"
+  PRODUCT ||--o{ ORDER_LINE : "sold as"
+  PRODUCT ||--o{ RECIPE : "has versions"
+  RECIPE ||--|{ INGREDIENT : "uses"
+  INGREDIENT ||--o{ STOCK_MOVEMENT : "moves as"
+  ORDER ||--o| CANCELLATION : "may have"
+  ORDER ||--o{ PAYMENT : "paid with"
+  ORDER ||--o{ RECEIPT : "issues"
+  SHIFT ||--o{ PAYMENT : "collects"
+  ORDER ||--o| DELIVERY : "may have"
+  COURIER ||--o{ DELIVERY : "carries"
 ```
 
-### Siguria dhe besimi
+### Security and trust
 
-- **Historiku mbrohet nga baza.** Porositë, anulimet, çmimet dhe veprimet nuk ndryshohen as nga qendra.
-- **Çdo rol sheh vetëm punën e vet.** Pronari sheh filialet e tij, motoristi vetëm porositë që ka marrë.
-- **Hyrja mbyllet në çast** kur dikush largohet nga puna.
-- **Claude nuk merr numrin e telefonit** të klientit, përveç kur ai e shkruan vetë në bisedë. Bisedat fshihen pas 90 ditësh.
-- **Vendndodhja e motoristit** lexohet vetëm gjatë turnit dhe ruhet vetëm pika e fundit.
-- **Klienti e fshin llogarinë vetë.** Emri, numri, adresat dhe komentet hiqen.
+- **The database protects history.** Orders, cancellations, prices and actions cannot be changed, not even by head office.
+- **Each role sees only its own work.** Owners see their own branches; couriers see only the orders they have taken.
+- **Access ends at once** when someone leaves the company.
+- **Claude does not receive the customer's phone number**, unless they type it in the conversation. Conversations are deleted after 90 days.
+- **The courier's location** is read only during a shift, and only the last point is stored.
+- **Customers can delete their own account.** Name, number, addresses and comments are removed.
 
-## Teknologjitë
+## Technology
 
-**Serveri**
+**Server**
 
 <p>
 <img alt="Java 21" src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white">
 <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white">
-<img alt="Spring Security sesione" src="https://img.shields.io/badge/Spring%20Security-sesione-6DB33F?style=flat-square&logo=springsecurity&logoColor=white">
+<img alt="Spring Security sessions" src="https://img.shields.io/badge/Spring%20Security-sessions-6DB33F?style=flat-square&logo=springsecurity&logoColor=white">
 <img alt="PostgreSQL 16" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white">
-<img alt="Flyway migrime" src="https://img.shields.io/badge/Flyway-migrime-CC0200?style=flat-square&logo=flyway&logoColor=white">
+<img alt="Flyway migrations" src="https://img.shields.io/badge/Flyway-migrations-CC0200?style=flat-square&logo=flyway&logoColor=white">
 <img alt="OpenAPI springdoc 3" src="https://img.shields.io/badge/OpenAPI-springdoc%203-6BA539?style=flat-square&logo=openapiinitiative&logoColor=white">
-<img alt="Maven ndërtimi" src="https://img.shields.io/badge/Maven-ndërtimi-C71A36?style=flat-square&logo=apachemaven&logoColor=white">
+<img alt="Maven build" src="https://img.shields.io/badge/Maven-build-C71A36?style=flat-square&logo=apachemaven&logoColor=white">
 </p>
 
-**Paneli dhe arka**
+**Panel and till**
 
 <p>
 <img alt="TypeScript 6.0" src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white">
@@ -255,135 +255,135 @@ erDiagram
 <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8D8?style=flat-square&logo=tauri&logoColor=black">
 </p>
 
-**Telefonat**
+**Phones**
 
 <p>
 <img alt="React Native 0.88" src="https://img.shields.io/badge/React%20Native-0.88-20232A?style=flat-square&logo=react&logoColor=61DAFB">
 <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo-SDK%2058-1C2024?style=flat-square&logo=expo&logoColor=white">
-<img alt="iOS po" src="https://img.shields.io/badge/iOS-po-000000?style=flat-square&logo=apple&logoColor=white">
-<img alt="Android po" src="https://img.shields.io/badge/Android-po-3DDC84?style=flat-square&logo=android&logoColor=black">
+<img alt="iOS supported" src="https://img.shields.io/badge/iOS-supported-000000?style=flat-square&logo=apple&logoColor=white">
+<img alt="Android supported" src="https://img.shields.io/badge/Android-supported-3DDC84?style=flat-square&logo=android&logoColor=black">
 </p>
 
-**Shërbimet e jashtme**
+**External services**
 
 <p>
 <img alt="Claude Haiku 5.5" src="https://img.shields.io/badge/Claude-Haiku%205.5-D97757?style=flat-square&logo=claude&logoColor=white">
 <img alt="WhatsApp Cloud API" src="https://img.shields.io/badge/WhatsApp-Cloud%20API-25D366?style=flat-square&logo=whatsapp&logoColor=white">
 <img alt="Twilio SMS" src="https://img.shields.io/badge/Twilio-SMS-F22F46?style=flat-square">
-<img alt="Web Push njoftime" src="https://img.shields.io/badge/Web%20Push-njoftime-4285F4?style=flat-square&logo=googlechrome&logoColor=white">
+<img alt="Web Push alerts" src="https://img.shields.io/badge/Web%20Push-alerts-4285F4?style=flat-square&logo=googlechrome&logoColor=white">
 </p>
 
-**Cilësia dhe serveri i punës**
+**Quality and operations**
 
 <p>
-<img alt="JUnit 79 teste" src="https://img.shields.io/badge/JUnit-79%20teste-25A162?style=flat-square&logo=junit5&logoColor=white">
+<img alt="JUnit 79 tests" src="https://img.shields.io/badge/JUnit-79%20tests-25A162?style=flat-square&logo=junit5&logoColor=white">
 <img alt="Testcontainers PostgreSQL" src="https://img.shields.io/badge/Testcontainers-PostgreSQL-291A3F?style=flat-square">
-<img alt="Vitest 36 teste" src="https://img.shields.io/badge/Vitest-36%20teste-00A35C?style=flat-square&logo=vitest&logoColor=white">
-<img alt="Playwright 15 prova" src="https://img.shields.io/badge/Playwright-15%20prova-2EAD33?style=flat-square">
+<img alt="Vitest 36 tests" src="https://img.shields.io/badge/Vitest-36%20tests-00A35C?style=flat-square&logo=vitest&logoColor=white">
+<img alt="Playwright 15 tests" src="https://img.shields.io/badge/Playwright-15%20tests-2EAD33?style=flat-square">
 <img alt="GitHub Actions CI" src="https://img.shields.io/badge/GitHub%20Actions-CI-2088FF?style=flat-square&logo=githubactions&logoColor=white">
 <img alt="Docker Compose" src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white">
-<img alt="Caddy HTTPS vetvetiu" src="https://img.shields.io/badge/Caddy-HTTPS%20vetvetiu-1F88C0?style=flat-square&logo=caddy&logoColor=white">
+<img alt="Caddy automatic HTTPS" src="https://img.shields.io/badge/Caddy-automatic%20HTTPS-1F88C0?style=flat-square&logo=caddy&logoColor=white">
 </p>
 
-| Zgjedhja | Pse |
+| Choice | Why |
 |---|---|
-| Një server Spring Boot, jo mikroshërbime | Shtatë filiale i mban lehtë, dhe mirëmbahet nga një ekip i vogël |
-| SQL i drejtpërdrejtë mbi PostgreSQL | Rregullat e historikut jetojnë në bazë, raportet mbeten të lexueshme |
-| Një gjuhë, TypeScript, në të gjitha ekranet | Tipat, përkthimet, shporta dhe ngjyrat shkruhen një herë |
-| Tauri për arkën | Program i lehtë në Windows, me të njëjtin kod që hapet në shfletues |
-| Expo për telefonat | Një kod për iPhone dhe Android |
-| Claude Haiku 5.5 | Modeli më i lirë. Ndërrohet me një cilësim |
+| One Spring Boot server, not microservices | It easily carries seven branches, and a small team can maintain it |
+| Plain SQL on PostgreSQL | History rules live in the database, and reports stay readable |
+| One language, TypeScript, on every screen | Types, translations, basket and colours are written once |
+| Tauri for the till | A light Windows program with the same code that opens in the browser |
+| Expo for the phones | One codebase for iPhone and Android |
+| Claude Haiku 5.5 | The cheapest model. One setting changes it |
 
-### Pjesët e projektit
+### Project layout
 
-| Dosja | Çfarë ka |
+| Folder | What it holds |
 |---|---|
-| [`backend`](backend) | Serveri: rregullat, të dhënat, lidhjet me jashtë |
-| [`apps/panel`](apps/panel) | Paneli i qendrës, pronarëve dhe përgjegjësve |
-| [`apps/pos`](apps/pos) | Arka, kuzhina dhe salla, në shfletues dhe Windows |
-| [`apps/customer`](apps/customer) | Aplikacioni i klientit |
-| [`apps/courier`](apps/courier) | Aplikacioni i motoristit |
-| [`packages/shared`](packages/shared) | Tipat, gjuhët, llogaritjet, ngjyrat dhe ilustrimet |
-| [`packages/ui`](packages/ui), [`packages/native`](packages/native) | Komponentët për web dhe për telefon |
-| [`deploy`](deploy), [`e2e`](e2e) | Vendosja në server dhe provat nga fillimi në fund |
+| [`backend`](backend) | The server: rules, data and external connections |
+| [`apps/panel`](apps/panel) | The panel for head office, owners and managers |
+| [`apps/pos`](apps/pos) | Till, kitchen and hall, in the browser and on Windows |
+| [`apps/customer`](apps/customer) | The customer app |
+| [`apps/courier`](apps/courier) | The courier app |
+| [`packages/shared`](packages/shared) | Types, languages, calculations, colours and illustrations |
+| [`packages/ui`](packages/ui), [`packages/native`](packages/native) | Components for web and for phones |
+| [`deploy`](deploy), [`e2e`](e2e) | Server deployment and end-to-end tests |
 
-## Cilësimet
+## Configuration
 
-Si niset platforma, me komandat dhe përdoruesit e provës, është te [docs/nisja.md](docs/nisja.md).
+How to start the platform, with commands and demo users, is in [docs/getting-started.md](docs/getting-started.md).
 
-### Kur ngrihet serveri
+### When the server is set up
 
-Vendosen një herë, në një skedar që nuk hyn kurrë në Git. Lista me vlera bosh është te [`.env.example`](.env.example).
+Set once, in a file that never goes into Git. The list with empty values is in [`.env.example`](.env.example).
 
-| Cilësimi | Për çfarë shërben | Pa të |
+| Setting | What it is for | Without it |
 |---|---|---|
-| `DB_PASSWORD` | Fjalëkalimi i bazës së të dhënave | Platforma nuk ndizet me Docker |
-| `PROFILE` | `demo` mbush të dhëna prove. **Kurrë në punë reale** | Baza nis bosh |
-| `BOOTSTRAP_USERNAME`, `BOOTSTRAP_PASSWORD` | Personi i parë i qendrës, vetëm kur baza është bosh | Askush nuk hyn dot në një bazë të re |
-| `SITE_ADDRESS` | Domeni. Certifikata HTTPS merret vetë | Hapet vetëm pa HTTPS |
-| `ANTHROPIC_API_KEY`, `AI_MODEL` | Asistenti i WhatsApp-it dhe komenti i javës | Bisedat i merr stafi, komenti del me rregulla |
-| `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Lidhja me numrin e WhatsApp-it te Meta | Punon vetëm prova brenda panelit |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Kodet e hyrjes dhe mesazhet te dera me SMS | Klientët nuk hyjnë dot, përveç në demo |
-| `PUSH_CONTACT` | Kontakti që kërkojnë Apple dhe Google për njoftimet | Përdoret një adresë shembull |
-| `FISCAL_MODE` | Mënyra e fiskalizimit. Sot ekziston vetëm `test` | Mbetet provë |
+| `DB_PASSWORD` | Database password | The platform does not start with Docker |
+| `PROFILE` | `demo` loads sample data. **Never for real work** | The database starts empty |
+| `BOOTSTRAP_USERNAME`, `BOOTSTRAP_PASSWORD` | The first head office user, only when the database is empty | Nobody can sign in to a new database |
+| `SITE_ADDRESS` | The domain. The HTTPS certificate is obtained automatically | It opens without HTTPS only |
+| `ANTHROPIC_API_KEY`, `AI_MODEL` | WhatsApp assistant and weekly comment | Staff take the conversations; the comment is rule-based |
+| `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TOKEN`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Connection to the WhatsApp number at Meta | Only the test inside the panel works |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | Sign-in codes and at-the-door messages by SMS | Customers cannot sign in, except in demo |
+| `PUSH_CONTACT` | The contact Apple and Google require for alerts | A sample address is used |
+| `FISCAL_MODE` | Fiscalization mode. Only `test` exists today | It stays in test |
 
-Për raste të veçanta serveri pranon edhe `CORS_ORIGINS` (adresat e lejuara), `SMS_PREFIXES` (shtetet ku lejohen SMS), `PUSH_ENABLED` dhe `API_DOCS`. Aplikacionet e telefonit e marrin adresën e serverit nga `EXPO_PUBLIC_API_URL`, programi i arkës nga `VITE_API_URL`.
+For special cases the server also accepts `CORS_ORIGINS` (allowed addresses), `SMS_PREFIXES` (countries where SMS is allowed), `PUSH_ENABLED` and `API_DOCS`. The phone apps get the server address from `EXPO_PUBLIC_API_URL`, the till program from `VITE_API_URL`.
 
-### Nga paneli, pa prekur serverin
+### From the panel, without touching the server
 
-Qendra i ndryshon te **Filialet**. Vlerat më poshtë janë fillestaret dhe disa duhen konfirmuar.
+Head office changes these under **Branches**. The values below are the defaults, and some still need confirming.
 
-| Fusha | Cilësimi | Vlera |
+| Area | Setting | Value |
 |---|---|---|
-| **Anulimet** | Shuma mbi të cilën duhen dy persona | 1.000 L |
-| | Gjithmonë dy persona | Jo |
-| **Arka** | Diferenca e sirtarit që kërkon shpjegim | 100 L |
-| | Njofto kur arka është pa lidhje | 30 minuta |
-| **Pikët dhe ofertat** | Lekë për një pikë | 10 L |
-| | Ditë mes dy ofertave për të njëjtin klient | 7 |
-| **Dërgesa** | Tarifa dhe rrezja | 200 L, 4 km |
-| | Koha që i thuhet klientit | 30 minuta |
-| | Mbi këtë kohë ofrohet vetëm marrja në filial | 50 minuta |
-| **Motoristët** | Koha për t'iu përgjigjur ofertës | 30 sekonda |
-| | Porosi njëherësh | 3 |
-| | Paratë më të shumta me vete | 20.000 L |
-| | Pritja kur klienti nuk hap | 5 minuta |
-| | Porositë me orar: kur kërkohet motoristi | 40 minuta para |
-| | Njofto kur një porosi pret motorist | 10 minuta |
-| **Stoku dhe fitimi** | Diferenca e numërimit që kërkon shpjegim | 3% |
-| | Ditë që mbulon porosia e mallit | 3 |
-| | Marzhi më i ulët i pranuar | 55% |
-| | Komisioni i Wolt | 0%, pa u konfirmuar |
-| **Privatësia** | Sa ditë mbahen bisedat e WhatsApp-it | 90 |
+| **Cancellations** | Amount above which two people are needed | 1,000 L |
+| | Always two people | No |
+| **Till** | Drawer difference that needs an explanation | 100 L |
+| | Alert when a till has been offline | 30 minutes |
+| **Points and offers** | Lekë per point | 10 L |
+| | Days between two offers to the same customer | 7 |
+| **Delivery** | Fee and radius | 200 L, 4 km |
+| | Usual delivery time | 30 minutes |
+| | Above this time, only pickup is offered | 50 minutes |
+| **Couriers** | Time to answer an offer | 30 seconds |
+| | Orders at once | 3 |
+| | Most cash to carry | 20,000 L |
+| | Wait when the customer does not answer | 5 minutes |
+| | Scheduled orders: when to look for a courier | 40 minutes before |
+| | Alert when an order is waiting for a courier | 10 minutes |
+| **Stock and profit** | Count difference that needs an explanation | 3% |
+| | Days a goods order should cover | 3 |
+| | Lowest accepted margin | 55% |
+| | Wolt commission | 0%, not confirmed |
+| **Privacy** | Days WhatsApp conversations are kept | 90 |
 
-### Gjuhët dhe pamja
+### Languages and themes
 
-Shqipja është parazgjedhja, me anglishten dhe italishten të plota. Gjuha e re shtohet si një skedar përkthimi te [`packages/shared/src/i18n`](packages/shared/src/i18n), dhe projekti nuk ndërtohet nëse mungon qoftë edhe një tekst. Pamja e çelët ose e errët ndjek pajisjen, ose zgjedhjen e personit.
+The apps open in Albanian by default, with complete English and Italian. A new language is added as one translation file in [`packages/shared/src/i18n`](packages/shared/src/i18n), and the project does not build if even one text is missing. Light or dark mode follows the device, or the person's choice.
 
-## Gjendja
+## Status
 
-| Faza | Çfarë solli | Kodi |
+| Phase | What it brought | Code |
 |---|---|---|
-| 1 | Serveri, menuja, stafi me role, porositë, anulimet, paneli | Gati |
-| 2 | Aplikacioni i klientit, pikët, kuponët, ofertat, vlerësimet | Gati |
-| 3 | Porosi nga WhatsApp me asistent | Gati |
-| 4 | Arka me dhe pa internet, kuzhina, salla me zë, fiskalizimi në provë | Gati |
-| 5 | Recetat, stoku, kostot, raportet, paneli në telefon | Gati |
-| 6 | Aplikacioni i motoristit, caktimi, paratë në dorë | Gati |
+| 1 | Server, menu, staff roles, orders, cancellations, panel | Done |
+| 2 | Customer app, points, coupons, offers, reviews | Done |
+| 3 | WhatsApp orders with an assistant | Done |
+| 4 | Till online and offline, kitchen, hall with voice, test fiscalization | Done |
+| 5 | Recipes, stock, costs, reports, panel on the phone | Done |
+| 6 | Courier app, assignment, cash handover | Done |
 
 > [!WARNING]
-> **Ende jo për punë reale.** Kodi kalon testet automatike, por nuk është provuar në telefona, printerë dhe arka të vërteta.
+> **Not ready for real work yet.** The code passes its automated tests, but has not been tried on real phones, printers or tills.
 
-Para hapjes duhen:
+Needed before opening:
 
-- [ ] Ofrues i certifikuar i fiskalizimit. Kuponët e sotëm nisin me "TEST-" dhe nuk shkojnë te tatimet.
-- [ ] Llogaritë te Meta, Twilio, Claude, Apple dhe Google.
-- [ ] Provë me printer termik, me Windows dhe me telefona të vërtetë.
-- [ ] Recetat dhe kostot e vërteta. Ato të provës janë shembuj.
-- [ ] Logoja dhe zërat përfundimtarë.
+- [ ] A certified fiscalization provider. Today's receipts start with "TEST-" and do not reach the tax authority.
+- [ ] Accounts at Meta, Twilio, Claude, Apple and Google.
+- [ ] Trials with a thermal printer, Windows and real phones.
+- [ ] Real recipes and costs. The demo ones are samples.
+- [ ] The final logo and voices.
 
-Lista e plotë e pyetjeve për klientin është në fund të [docs/arkitektura.md](docs/arkitektura.md#çfarë-duhet-konfirmuar-nga-klienti).
+The full list of questions for the client is at the end of [docs/architecture.md](docs/architecture.md#what-the-client-must-confirm).
 
-## Licenca
+## License
 
-[MIT](LICENSE). Emri dhe marka French Tacos u përkasin pronarëve të tyre.
+[MIT](LICENSE). The French Tacos name and brand belong to their owners.
