@@ -4,6 +4,7 @@
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
     "panel": "npm run dev -w @ft/panel",
+    "pos": "npm run dev -w @ft/pos",
     "customer": "npm run start -w @ft/customer",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",

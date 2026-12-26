@@ -9,6 +9,13 @@
 	handle /api/* {
 		reverse_proxy backend:8080
 	}
+	redir /arka /arka/
+	handle_path /arka/* {
+		root * /srv/arka
+		header /sw.js Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
 	handle {
 		root * /srv/panel
 		try_files {path} /index.html

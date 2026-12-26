@@ -25,18 +25,10 @@
 .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 
 .queue { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-bottom: 26px; }
-.ticket { background: var(--accent-soft); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; } .ticket .num { font-size: 46px; }
-.num { font-family: Anybody, Archivo, sans-serif; font-weight: 850; font-stretch: 112%; line-height: 1; letter-spacing: -0.02em; font-size: 23px; }
-.order-line { padding: 10px 0; border-bottom: 1px solid var(--line); }
-.minutes { display: flex; gap: 6px; } .minutes .option { flex: 1; justify-content: center; padding: 6px; min-height: 42px; }
-.timeline { list-style: none; } .timeline li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 7px 0; }
 
 .composer { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; min-height: 70vh; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 9px; } .tile { min-height: 92px; border-radius: 9px; padding: 11px 12px; background: var(--accent); color: var(--on-accent); font-weight: 700; display: flex; flex-direction: column; justify-content: space-between; line-height: 1.15; }
-.tile span { font-weight: 550; } .tile:disabled { background: repeating-linear-gradient(135deg, var(--sunken) 0 9px, var(--line) 9px 11px); color: var(--muted); } .tile.pink { background: var(--pink); color: var(--on-pink); } .tile.soft { background: var(--accent-soft); color: var(--text); }
 .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 12px; } .cats .chip { white-space: nowrap; flex: none; }
 .cart { background: var(--sunken); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-self: start; position: sticky; top: 0; }
-.seg { display: flex; gap: 6px; } .seg .option { flex: 1; justify-content: center; min-height: 44px; }
 
 .badge { margin-left: auto; background: var(--danger); color: var(--on-danger, #fff); border-radius: 99px; min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center; font-size: 13px; font-weight: 720; }
 .inbox { display: grid; grid-template-columns: 320px minmax(0, 1fr); height: calc(100dvh - 190px); min-height: 460px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
@@ -55,7 +47,6 @@
 .pane { background: var(--sunken); border-radius: 14px; padding: 22px; } .pane .option { background: var(--bg); }
 .login { min-height: 100dvh; display: grid; grid-template-columns: 1.2fr 1fr; } .login-brand { background: var(--accent); color: var(--on-accent); padding: 5vw; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; overflow: hidden; } .login form { padding: 5vw; display: flex; flex-direction: column; gap: 18px; justify-content: center; max-width: 480px; width: 100%; }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 28px; }
-.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .hour-row { display: grid; grid-template-columns: 1fr 118px 118px 44px; gap: 8px; align-items: center; }
 
@@ -69,3 +60,4 @@
   .login { grid-template-columns: 1fr; } .login-brand { padding: 28px 20px; } .login-brand .food { display: none; } .hero dl { gap: 22px; flex-wrap: wrap; } .hero { padding: 18px; }
   .hide-phone { display: none; } .only-phone { display: inline; } .table th, .table td { padding-left: 6px; padding-right: 6px; } .filters { width: 100%; } .filters .input[type='search'] { flex: 1 1 100%; } .filters select.input { flex: 1; } .form-grid { grid-template-columns: 1fr; } .queue { grid-template-columns: 1fr; } h1 { font-size: 26px; } .hour-row { grid-template-columns: 1fr 1fr 44px; } .hour-row select { grid-column: 1 / -1; }
 }
+.report-row { padding: 7px 0; } .report-rule { border: 0; border-top: 1.5px solid var(--text); margin: 8px 0; }

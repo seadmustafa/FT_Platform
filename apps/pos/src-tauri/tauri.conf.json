@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "French Tacos Arka",
+  "version": "0.1.0",
+  "identifier": "al.frenchtacos.arka",
+  "build": { "frontendDist": "../dist", "devUrl": "http://localhost:5174", "beforeDevCommand": "npm run dev", "beforeBuildCommand": "npm run build" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "French Tacos", "width": 1366, "height": 768, "minWidth": 1024, "minHeight": 700, "maximized": true }],
+    "security": { "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https: http://localhost:8080; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:" }
+  },
+  "bundle": { "active": true, "targets": ["nsis", "deb"], "icon": ["icons/icon.png", "icons/icon.ico"] }
+}

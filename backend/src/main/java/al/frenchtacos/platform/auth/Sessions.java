@@ -51,7 +51,7 @@ public class Sessions {
         db.sql("delete from auth_session where expires_at < now()").update();
     }
 
-    static String newToken() {
+    public static String newToken() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

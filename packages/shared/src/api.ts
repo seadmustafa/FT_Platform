@@ -7,13 +7,14 @@ export class ApiError extends Error {
 export interface ApiConfig {
   baseUrl: string;
   token: () => string | null;
+  headers?: Record<string, string>;
   /** Sesioni skadoi ose u mbyll nga qendra. */
   onSignedOut?: () => void;
 }
 
 export type Api = ReturnType<typeof createApi>;
 
-export function createApi({ baseUrl, token, onSignedOut }: ApiConfig) {
+export function createApi({ baseUrl, token, headers, onSignedOut }: ApiConfig) {
   async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const auth = token();
     const form = typeof FormData !== 'undefined' && body instanceof FormData;
@@ -21,7 +22,7 @@ export function createApi({ baseUrl, token, onSignedOut }: ApiConfig) {
     try {
       response = await fetch(baseUrl + path, {
         method,
-        headers: { ...(auth ? { Authorization: `Bearer ${auth}` } : {}), ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}) },
+        headers: { ...headers, ...(auth ? { Authorization: `Bearer ${auth}` } : {}), ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}) },
         body: body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body),
       });
     } catch {

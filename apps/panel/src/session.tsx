@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { ApiError, createApi, type Api, type Branch, type Me, type Permission } from '@ft/shared';
+import { StaffAccessContext } from '@ft/ui';
 
 const TOKEN = 'ft.panel.token';
 interface Session { api: Api; me: Me | null; ready: boolean; can: (p: Permission) => boolean; signIn: (username: string, password: string) => Promise<Me>; signOut: () => void }
@@ -43,7 +44,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [token, me, session]);
 
   const value = useMemo<Session>(() => ({ ...session, me, ready, can: (p) => me?.permissions.includes(p) ?? false }), [session, me, ready]);
-  return <Context value={value}><QueryClientProvider client={client}>{children}</QueryClientProvider></Context>;
+  return <Context value={value}><StaffAccessContext value={value}><QueryClientProvider client={client}>{children}</QueryClientProvider></StaffAccessContext></Context>;
 }
 
 export function useBranches(): Branch[] {

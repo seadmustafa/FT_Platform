@@ -157,6 +157,7 @@ public class DemoData implements ApplicationRunner {
             update orders o set customer_id = c.id, customer_phone = '+355695550177', customer_name = 'Besa' from customer c where c.phone = '+355695550177' and o.id in
               (select id from orders where branch_id = 1 and channel in ('APP','WHATSAPP') and status = 'COMPLETED' order by created_at desc limit 9)""");
         jdbc.update("update orders o set customer_id = c.id from customer c where c.phone = o.customer_phone and o.customer_id is null");
+        jdbc.update("update orders set paid_at = completed_at where status = 'COMPLETED'");
         jdbc.update("insert into points_entry (customer_id, order_id, delta, reason, at) select customer_id, id, subtotal / 10, 'EARNED', completed_at from orders where customer_id is not null and status = 'COMPLETED' and subtotal >= 10");
         jdbc.update("insert into points_entry (customer_id, delta, reason) select id, 776 - (select coalesce(sum(delta), 0) from points_entry where customer_id = c.id) - 1, 'ADJUSTED' from customer c where phone = '+355695550177'");
         jdbc.update("""

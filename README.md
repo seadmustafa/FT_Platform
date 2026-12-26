@@ -11,7 +11,7 @@ Një sistem për të 7 filialet: menuja qendrore, porositë nga çdo kanal, anul
 | `phase-1-base` | Serveri, menuja, stafi me role, porositë, anulimet, paneli web | Gati |
 | `phase-2-customer-app` | Aplikacioni i klientit, pikët, kuponët, ofertat, njoftimet, vlerësimet | Gati |
 | `phase-3-whatsapp-ai` | Porosi nga WhatsApp me AI, biseda për stafin | Gati |
-| `phase-4-pos-kitchen-fiscal` | Kasa online dhe offline, kuzhina, fiskalizimi në provë | Në radhë |
+| `phase-4-pos-kitchen-fiscal` | Arka online dhe offline, kuzhina, salla me zë, fiskalizimi në provë | Gati |
 | `phase-5-inventory-reports` | Recetat, stoku, kostot, raportet, menaxheri në telefon | Në radhë |
 | `phase-6-delivery` | Aplikacioni i motoristit, caktimi, cash-i | Në radhë |
 
@@ -23,6 +23,7 @@ Duhen Java 21, Node 22 dhe Docker.
 docker run -d --name ft-db -p 5432:5432 -e POSTGRES_DB=frenchtacos -e POSTGRES_USER=frenchtacos -e POSTGRES_PASSWORD=frenchtacos postgres:16-alpine
 cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=demo   # http://localhost:8080/docs
 npm install && npm run panel                                        # http://localhost:5173
+npm run pos                                                         # http://localhost:5174, arka, kuzhina dhe salla
 npm run customer                                                    # http://localhost:8081, ose skano kodin QR me Expo Go
 ```
 
@@ -40,6 +41,8 @@ Përdoruesit e provës (fjalëkalimi `frenchtacos`):
 
 Aplikacioni i klientit: hyr me `069 555 0177` dhe kodin `123456`. Në profilin demo ky kod vlen për çdo numër dhe asnjë SMS nuk dërgohet. Nga një telefon i vërtetë, nise me adresën e kompjuterit në rrjet: `EXPO_PUBLIC_API_URL=http://192.168.1.10:8080 npm run customer`.
 
+Arka: hap `http://localhost:5174`, hyr një herë si `mira` dhe zgjidh **Arka**, pastaj puno me PIN-in e `elira`. Kuzhina dhe salla lidhen njësoj nga një dritare private ose një kompjuter tjetër. Për ta provuar pa internet, fike rrjetin nga mjetet e shfletuesit: shitja vazhdon dhe dërgohet kur ta ndezësh.
+
 WhatsApp pa llogari të Meta-s: te paneli hap **WhatsApp** dhe shtyp **Provo si klient**. Pa `ANTHROPIC_API_KEY`, profili demo kupton vetëm fjali të thjeshta si "2 medium me döner pule dhe garlic, te rruga e elbasanit". Me çelësin, përgjigjet Claude.
 
 ## Struktura
@@ -47,6 +50,7 @@ WhatsApp pa llogari të Meta-s: te paneli hap **WhatsApp** dhe shtyp **Provo si 
 ```
 backend/          Java 21, Spring Boot, PostgreSQL, Flyway
 apps/customer/    Aplikacioni i klientit, iOS dhe Android (Expo)
+apps/pos/         Arka, kuzhina dhe ekrani i sallës (web dhe Windows me Tauri)
 apps/panel/       Paneli web i qendrës, i pronarëve dhe i përgjegjësve
 packages/shared/  Tipat e API-së, shporta, gjuhët, ngjyrat, ilustrimet
 packages/ui/      Komponentët web
@@ -69,6 +73,14 @@ Pamja e çelët dhe e errët ndjekin pajisjen ose zgjedhjen e personit. Ngjyrat 
 4. SMS-të shkojnë me Twilio: plotëso `TWILIO_*` te `.env`. Pa to askush nuk hyn dot jashtë profilit demo.
 5. WhatsApp: krijo një aplikacion te Meta for Developers, plotëso `WHATSAPP_*` te `.env` dhe vendos webhook-un `https://<domeni>/api/public/whatsapp/webhook` me fushën `messages`. `WHATSAPP_VERIFY_TOKEN` e zgjedh vetë, të tjerat i jep Meta.
 6. Asistenti: `ANTHROPIC_API_KEY` nga [Claude Console](https://platform.claude.com). Pa të, çdo bisedë i kalon stafit.
+
+## Arka në filial
+
+1. Në server arka hapet te `https://<domeni>/arka/`. Pas hapjes së parë punon edhe pa internet.
+2. Printimi i drejtpërdrejtë kërkon aplikacionin për Windows. E ndërton GitHub Actions te **Arka për Windows** (nis me dorë dhe shkruaj adresën e serverit), ose `VITE_API_URL=https://<domeni> npm run desktop:build -w @ft/pos` në një kompjuter me Rust.
+3. Te **Cilësimet** shkruaj adresat IP të printerëve termikë 80 mm (ESC/POS, porta 9100).
+4. Kuponët janë **provë, pa vlerë fiskale**. Për të vërtetë duhen certifikata e NIPT-it dhe një ofrues i certifikuar, që lidhet te `FiscalProvider`.
+5. Zërat e sallës janë sintetikë (`tools/voice/generate.py`). Mund t'i zëvendësosh me regjistrime njerëzore, me të njëjtat emra skedarësh.
 
 ## Testet
 
