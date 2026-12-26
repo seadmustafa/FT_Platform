@@ -4,6 +4,7 @@ import al.frenchtacos.platform.branch.Branches;
 import al.frenchtacos.platform.catalog.Catalog;
 import al.frenchtacos.platform.common.BusinessTime;
 import al.frenchtacos.platform.common.Settings;
+import al.frenchtacos.platform.order.DeliveryLoad;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -23,13 +24,15 @@ class PublicController {
     private final Settings settings;
     private final CustomerAccounts accounts;
     private final BusinessTime time;
+    private final DeliveryLoad load;
 
-    PublicController(Branches branches, Catalog catalog, Settings settings, CustomerAccounts accounts, BusinessTime time) {
+    PublicController(Branches branches, Catalog catalog, Settings settings, CustomerAccounts accounts, BusinessTime time, DeliveryLoad load) {
         this.branches = branches;
         this.catalog = catalog;
         this.settings = settings;
         this.accounts = accounts;
         this.time = time;
+        this.load = load;
     }
 
     record PublicBranch(long id, String name, String address, String phone, Double lat, Double lng, List<Branches.Hours> hours, Branches.Opening opening) {}
@@ -38,7 +41,9 @@ class PublicController {
 
     @GetMapping("/config")
     Map<String, Object> config() {
-        return Map.of("deliveryFee", settings.integer("delivery.fee"), "deliveryRadiusKm", settings.get("delivery.radiusKm", Double.class), "lekPerPoint", settings.integer("points.lekPerPoint"));
+        int minutes = load.minutes();
+        return Map.of("deliveryFee", settings.integer("delivery.fee"), "deliveryRadiusKm", settings.get("delivery.radiusKm", Double.class), "lekPerPoint", settings.integer("points.lekPerPoint"),
+            "deliveryMinutes", minutes, "deliveryAvailable", minutes <= settings.integer("delivery.maxMinutes"));
     }
 
     @GetMapping("/branches")

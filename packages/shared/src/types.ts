@@ -1,10 +1,10 @@
 /** Tekst në disa gjuhë. "sq" ekziston gjithmonë. */
 export type Text = { sq: string } & Record<string, string>;
 
-export type Role = 'CASHIER' | 'KITCHEN' | 'MANAGER' | 'OWNER' | 'HQ';
+export type Role = 'CASHIER' | 'KITCHEN' | 'MANAGER' | 'OWNER' | 'HQ' | 'COURIER';
 export type Permission =
   | 'SELL' | 'ACCEPT_ORDERS' | 'RUN_KITCHEN' | 'REQUEST_CANCEL' | 'APPROVE_CANCEL' | 'VIEW_REVENUE' | 'ADD_EXPENSES' | 'SET_AVAILABILITY' | 'MANAGE_STOCK'
-  | 'MANAGE_OFFERS' | 'ALL_BRANCHES' | 'EDIT_CATALOG' | 'MANAGE_STAFF' | 'EDIT_SETTINGS';
+  | 'MANAGE_OFFERS' | 'ALL_BRANCHES' | 'EDIT_CATALOG' | 'MANAGE_STAFF' | 'EDIT_SETTINGS' | 'DISPATCH' | 'DELIVER';
 export interface StaffUser { id: number; username: string; displayName: string; role: Role; locale: string; branchIds: number[] }
 export interface Me { staff: StaffUser; permissions: Permission[] }
 export interface Person { id: number; username: string; displayName: string; role: Role; active: boolean; hasPin: boolean; branchIds: number[] }
@@ -64,7 +64,7 @@ export interface AuditRow {
 // ---------- aplikacioni i klientit ----------
 export interface Opening { open: boolean; until?: string; nextOpening?: string }
 export interface PublicBranch { id: number; name: string; address: string; phone: string; lat?: number; lng?: number; hours: Hours[]; opening: Opening }
-export interface PublicConfig { deliveryFee: number; deliveryRadiusKm: number; lekPerPoint: number }
+export interface PublicConfig { deliveryFee: number; deliveryRadiusKm: number; lekPerPoint: number; deliveryMinutes: number; deliveryAvailable: boolean }
 export type AddressLabel = 'HOME' | 'WORK' | 'OTHER';
 export interface SavedAddress { id: number; label: AddressLabel; address: Address }
 export interface Profile {
@@ -80,7 +80,7 @@ export interface Notice { id: number; kind: 'ORDER' | 'OFFER' | 'REVIEW_REPLY'; 
 export const REVIEW_TAGS = ['COLD', 'SOGGY_FRIES', 'MISSING', 'SAUCE', 'WRONG'] as const;
 export type ReviewTag = (typeof REVIEW_TAGS)[number];
 export interface Review { food: number; delivery?: number; tags: ReviewTag[]; comment?: string; reply?: string }
-export interface OrderDetail { order: Order; events: OrderEvent[]; review?: Review }
+export interface OrderDetail { order: Order; events: OrderEvent[]; review?: Review; courier?: { courier: string; leftAt?: string; dueAt?: string; noAnswerAt?: string } }
 
 // ---------- klientët dhe ofertat në panel ----------
 export interface CustomerRow { id: number; name: string; phone: string; orders: number; spent: number; points: number; lastOrderAt?: string }
@@ -161,7 +161,31 @@ export interface BranchNow {
 }
 export interface BranchCancellations { from: string; to: string; count: number; total: number; orders: number; share: number; networkShare: number; people: { person: string; count: number; total: number; selfApproved: number }[]; reasons: { reason: CancelReason; count: number }[] }
 
-export const ALERT_KINDS = ['CANCELLATION', 'TILL_OFFLINE', 'CASH_DIFFERENCE', 'STOCK_LOW', 'STOCK_MISSING', 'PRICE_UP', 'LOW_REVIEW', 'FISCAL_LATE', 'WEEKLY_REPORT', 'NEW_ORDER'] as const;
+export const ALERT_KINDS = ['CANCELLATION', 'TILL_OFFLINE', 'CASH_DIFFERENCE', 'STOCK_LOW', 'STOCK_MISSING', 'PRICE_UP', 'LOW_REVIEW', 'FISCAL_LATE', 'WEEKLY_REPORT', 'NEW_ORDER', 'DELIVERY_WAITING', 'DELIVERY_RETURNED', 'DELIVERY_PROBLEM', 'COURIER_CASH'] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export interface AlertItem { id: number; kind: AlertKind; branchId?: number; branch?: string; title: string; body: string; at: string; unread: boolean }
 export interface AlertInbox { alerts: AlertItem[]; unread: number; preference: { cancelOver: number; muted: AlertKind[] } }
+
+// ---------- dërgesat ----------
+export type DeliveryState = 'WAITING' | 'ASSIGNED' | 'PICKED_UP' | 'ON_THE_WAY' | 'RETURNING' | 'RETURNED' | 'DELIVERED' | 'CANCELLED';
+export interface CourierPlace { id: number; name: string; address: string; phone: string; lat?: number; lng?: number }
+export interface CourierOffer { id: number; orderId: string; branch: CourierPlace; kmToBranch: number; readyAt: string; street: string; km?: number; collect: number; expiresAt: string }
+export interface CourierJob {
+  orderId: string; number: number; state: DeliveryState; ready: boolean; cancelled: boolean; branch: CourierPlace; km?: number; address: Address; customer?: string; phone?: string; note?: string;
+  items: { name: Text; quantity: number; drinks: Text[]; drink: boolean }[]; collect: number; cashTendered?: number; readyAt: string; promisedAt?: string; leftAt?: string; noAnswerAt?: string; noAnswerVia?: 'WHATSAPP' | 'APP' | 'SMS'; photo: boolean;
+}
+export interface CourierView {
+  now: string; since?: string; onDuty: boolean; available: boolean; openingFloat: number; cash: number; cashLimit: number; waitMinutes: number; offerSeconds: number; offer?: CourierOffer; jobs: CourierJob[];
+  done: { orderId: string; number: number; branchId: number; street?: string; amount: number; at: string }[]; envelopes: { branchId: number; branch: string; amount: number; handedOver: boolean; receivedBy?: string }[]; waiting: { branch: string; count: number }[];
+}
+export interface DeliveryLeg { orderId?: string; number?: number; branch: string; state: DeliveryState; street?: string; total?: number; assignedAt: string; leftAt?: string; dueAt?: string; doneAt?: string; noAnswerAt?: string }
+export interface BoardCourier { id: number; shiftId: string; name: string; available: boolean; since: string; seenAt: string; cash: number; legs: DeliveryLeg[] }
+export interface WaitingDelivery {
+  orderId: string; number: number; branchId: number; branch: string; street?: string; km?: number; total: number; ready: boolean; readyAt: string; promisedAt?: string; offerFrom: string; offeredTo?: string; offeredUntil?: string;
+  proposal?: { courierId: number; name: string; minutes: number };
+}
+export interface CashHandover { id: string; branchId: number; branch: string; courier: string; amount: number; at: string; receivedBy?: string; receivedAt?: string; received?: number }
+export interface DeliveryBoard {
+  now: string; minutesNow: number; pickupOnly: boolean; offerSeconds: number; couriers: BoardCourier[]; waiting: WaitingDelivery[]; delivered: number; averageMinutes?: number; returnedToday: number; handovers: CashHandover[];
+  returned: { orderId: string; number: number; branch: string; street?: string; phone?: string; courier: string; at: string; photo: boolean }[];
+}

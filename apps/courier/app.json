@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "FT Motoristët",
+    "slug": "french-tacos-courier",
+    "version": "0.1.0",
+    "scheme": "frenchtacos-courier",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "al.frenchtacos.courier",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "al.frenchtacos.courier",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#24130D"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/icon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "root": "./app"
+        }
+      ],
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/adaptive.png",
+          "backgroundColor": "#24130D",
+          "imageWidth": 220
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Vendndodhja përdoret vetëm gjatë turnit, për të të dhënë porositë më të afërta."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Fotoja te hyrja tregon që ishe te adresa kur klienti nuk u përgjigj.",
+          "microphonePermission": false,
+          "photosPermission": false
+        }
+      ],
+      "expo-notifications"
+    ]
+  }
+}

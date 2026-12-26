@@ -13,7 +13,7 @@ Një sistem për të 7 filialet: menuja qendrore, porositë nga çdo kanal, anul
 | `phase-3-whatsapp-ai` | Porosi nga WhatsApp me AI, biseda për stafin | Gati |
 | `phase-4-pos-kitchen-fiscal` | Arka online dhe offline, kuzhina, salla me zë, fiskalizimi në provë | Gati |
 | `phase-5-inventory-reports` | Recetat, stoku, kostot, raportet, menaxheri në telefon | Gati |
-| `phase-6-delivery` | Aplikacioni i motoristit, caktimi, cash-i | Në radhë |
+| `phase-6-delivery` | Aplikacioni i motoristit, caktimi, dorëzimi, cash-i | Gati |
 
 ## Provoje
 
@@ -25,6 +25,7 @@ cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=demo   # http://loc
 npm install && npm run panel                                        # http://localhost:5173
 npm run pos                                                         # http://localhost:5174, arka, kuzhina dhe salla
 npm run customer                                                    # http://localhost:8081, ose skano kodin QR me Expo Go
+npm run courier                                                     # http://localhost:8082, aplikacioni i motoristit
 ```
 
 Të gjitha bashkë: `cp .env.example .env && docker compose up --build`, pastaj http://localhost.
@@ -38,10 +39,14 @@ Përdoruesit e provës (fjalëkalimi `frenchtacos`):
 | `mira` | Përgjegjëse, PIN 2222 | Rr. e Kavajës |
 | `elira` | Arkëtare, PIN 1111 | Rr. e Kavajës |
 | `ilir` | Kuzhinë, PIN 3333 | Rr. e Kavajës |
+| `sara` | Motoriste, jashtë turnit | Vetëm porositë e veta |
+| `ardit`, `erion`, `gent`, `klea` | Motoristë në turn | Vetëm porositë e veta |
 
 Aplikacioni i klientit: hyr me `069 555 0177` dhe kodin `123456`. Në profilin demo ky kod vlen për çdo numër dhe asnjë SMS nuk dërgohet. Nga një telefon i vërtetë, nise me adresën e kompjuterit në rrjet: `EXPO_PUBLIC_API_URL=http://192.168.1.10:8080 npm run customer`.
 
 Arka: hap `http://localhost:5174`, hyr një herë si `mira` dhe zgjidh **Arka**, pastaj puno me PIN-in e `elira`. Kuzhina dhe salla lidhen njësoj nga një dritare private ose një kompjuter tjetër. Për ta provuar pa internet, fike rrjetin nga mjetet e shfletuesit: shitja vazhdon dhe dërgohet kur ta ndezësh.
+
+Motoristi: hyr si `sara`, nis turnin dhe te paneli krijo një porosi me dërgesë. Oferta i vjen motoristit më të afërt të lirë; te **Dërgesat** mund ta caktosh edhe vetë. Fike internetin pas nisjes: dorëzimi ruhet në telefon dhe dërgohet kur kthehet sinjali. Adresa e serverit vendoset me `EXPO_PUBLIC_API_URL`, si te aplikacioni i klientit.
 
 WhatsApp pa llogari të Meta-s: te paneli hap **WhatsApp** dhe shtyp **Provo si klient**. Pa `ANTHROPIC_API_KEY`, profili demo kupton vetëm fjali të thjeshta si "2 medium me döner pule dhe garlic, te rruga e elbasanit". Me çelësin, përgjigjet Claude.
 
@@ -54,6 +59,7 @@ Njoftimet në telefon: hap panelin me HTTPS, në iPhone shtoje më parë te ekra
 ```
 backend/          Java 21, Spring Boot, PostgreSQL, Flyway
 apps/customer/    Aplikacioni i klientit, iOS dhe Android (Expo)
+apps/courier/     Aplikacioni i motoristit, iOS dhe Android (Expo)
 apps/pos/         Arka, kuzhina dhe ekrani i sallës (web dhe Windows me Tauri)
 apps/panel/       Paneli web i qendrës, i pronarëve dhe i përgjegjësve
 packages/shared/  Tipat e API-së, shporta, gjuhët, ngjyrat, ilustrimet

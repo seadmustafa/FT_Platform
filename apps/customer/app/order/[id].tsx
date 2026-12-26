@@ -17,7 +17,9 @@ export default function OrderScreen() {
   const menu = useMenu(detail.data?.order.branchId).data;
   if (!detail.data) return <Screen title="" onBack={goBack}>{detail.error ? <ErrorNotice error={detail.error} onRetry={() => void detail.refetch()} /> : <Loading />}</Screen>;
 
-  const { order, events, review } = detail.data;
+  const { order, events, review, courier } = detail.data;
+  // Kur motoristi është nisur, ora e tij është më e saktë se ajo që u tha në fillim.
+  const expected = (order.status === 'OUT_FOR_DELIVERY' && courier?.dueAt) || order.promisedAt;
   const branch = branches?.find((b) => b.id === order.branchId);
   const delivery = order.fulfilment === 'DELIVERY';
   const active = isActive(order.status);
@@ -43,7 +45,7 @@ export default function OrderScreen() {
           <View><Txt display size={34} color={onHero}>{t(delivery ? 'c.step.doneDelivery' : 'c.step.donePickup')}</Txt><Txt size={17} color={onHero}>{date(order.completedAt ?? order.createdAt, locale)}, {time(order.completedAt ?? order.createdAt)}</Txt></View>
         ) : (
           <Row between style={{ alignItems: 'flex-end' }}>
-            <View style={{ flex: 1 }}><Txt bold size={18} color={onHero}>{t(delivery ? 'c.arrives' : 'c.readyAround')}</Txt><Txt display size={78} adjustsFontSizeToFit numberOfLines={1} color={onHero}>{order.promisedAt ? time(order.promisedAt) : '…'}</Txt></View>
+            <View style={{ flex: 1 }}><Txt bold size={18} color={onHero}>{t(delivery ? 'c.arrives' : 'c.readyAround')}</Txt><Txt display size={78} adjustsFontSizeToFit numberOfLines={1} color={onHero}>{expected ? time(expected) : '…'}</Txt></View>
             {!delivery && <View style={{ alignItems: 'flex-end' }}><Txt bold size={18} color={onHero}>{t('c.yourNumber')}</Txt><Txt display size={78} color={onHero}>{order.number}</Txt></View>}
           </Row>
         )}
@@ -67,6 +69,10 @@ export default function OrderScreen() {
               );
             })}
           </View>
+        )}
+        {order.status === 'OUT_FOR_DELIVERY' && courier && (
+          <Row style={{ backgroundColor: courier.noAnswerAt ? c.pink : c.sunken, borderRadius: 10, padding: 14 }}><Icon name="moto" color={courier.noAnswerAt ? c.onPink : c.text} /><Txt bold size={17} color={courier.noAnswerAt ? c.onPink : c.text} style={{ flex: 1 }}>
+            {t(courier.noAnswerAt ? 'c.courierAtDoor' : 'c.courierOnWay', { name: courier.courier })}</Txt></Row>
         )}
         {active && <Row between style={{ backgroundColor: c.sunken, borderRadius: 10, padding: 14 }}><Txt>{t('c.haveReady')}</Txt><Txt bold size={18}>{lek(order.total)} cash</Txt></Row>}
         {order.status === 'COMPLETED' && !review && <Button kind="accent" icon="star" title={t('c.rate')} height={58} onPress={() => router.push({ pathname: '/rate/[id]', params: { id: order.id } })} />}

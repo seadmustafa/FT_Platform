@@ -288,7 +288,7 @@ public class Assistant {
 
     private void explain(Conversation c, String code, String branch) {
         switch (code) {
-            case "branch_closed", "time_not_available", "address_too_far" -> say(c, "wa.error." + code, branch);
+            case "branch_closed", "time_not_available", "address_too_far", "couriers_busy" -> say(c, "wa.error." + code, branch);
             default -> {
                 say(c, "wa.error.other");
                 setHuman(c, "UNCLEAR");

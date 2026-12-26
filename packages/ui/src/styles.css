@@ -77,3 +77,4 @@ select.input { appearance: none; padding-right: 34px; background-image: linear-g
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 720px) { .overlay { padding: 0; align-items: flex-end; } .dialog { border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 94vh; } .overlay.side .dialog { max-height: 100%; } }
+.notice.pink { background: var(--pink); color: var(--on-pink); font-weight: 620; }

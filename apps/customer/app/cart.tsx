@@ -57,7 +57,9 @@ export default function Cart() {
   if (!menu || !branch) return <Screen title={t('c.cart')} onBack={goBack}><Loading /></Screen>;
 
   const garlic = menu.products.find((p) => p.code === 'sauce-garlic' && p.available);
-  const blocked = !usable.length || (delivery && (!address || outOfZone)) || (!open && !at) || !!quote.error;
+  // Kur motoristët janë plot, porosia për tani mund të merret vetëm në filial.
+  const busy = delivery && !at && !config.deliveryAvailable;
+  const blocked = busy || !usable.length || (delivery && (!address || outOfZone)) || (!open && !at) || !!quote.error;
   const next = branch.opening.nextOpening;
   return (
     <Screen title={t('c.cart')} onBack={goBack} padded={false}
@@ -84,6 +86,7 @@ export default function Cart() {
           </View>
           <Button kind="plain" height={44} title={t('c.change')} onPress={() => router.push(delivery ? (signedIn ? '/addresses' : '/login') : '/branch')} style={{ paddingHorizontal: 0 }} />
         </Row>
+        {delivery && !at && <Txt bold={busy} muted={!busy} color={busy ? c.dangerText : undefined} accessibilityRole={busy ? 'alert' : undefined}>{busy ? t('c.busyPickup') : t('c.deliveryAbout', { minutes: config.deliveryMinutes })}</Txt>}
         {delivery && outOfZone && <Txt bold color={c.dangerText} accessibilityRole="alert">{t('c.outOfZone')}</Txt>}
 
         <View>

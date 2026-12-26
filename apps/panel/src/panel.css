@@ -56,6 +56,7 @@
   .shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .sidebar { display: none; } .page { padding: 18px 16px 30px; }
   .tabbar { display: flex; border-top: 1px solid var(--line); background: var(--surface); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); } .tabbar a, .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 620; color: var(--muted); text-decoration: none; padding: 6px 2px; border-radius: 8px; }
   .tabbar a.active { background: var(--accent); color: var(--on-accent); }
+  .tabbar a { position: relative; } .tabbar .badge { position: absolute; top: 0; left: calc(50% + 3px); margin: 0; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
   .more-links { display: grid; gap: 4px; margin-bottom: 20px; } .more-links a { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 650; background: var(--sunken); }
   .login { grid-template-columns: 1fr; } .login-brand { padding: 28px 20px; } .login-brand .food { display: none; } .hero dl { gap: 22px; flex-wrap: wrap; } .hero { padding: 18px; }
   .hide-phone { display: none; } .only-phone { display: inline; } .table th, .table td { padding-left: 6px; padding-right: 6px; } .filters { width: 100%; } .filters .input[type='search'] { flex: 1 1 100%; } .filters select.input { flex: 1; } .form-grid { grid-template-columns: 1fr; } .queue { grid-template-columns: 1fr; } h1 { font-size: 26px; } .hour-row { grid-template-columns: 1fr 1fr 44px; } .hour-row select { grid-column: 1 / -1; }
@@ -82,3 +83,15 @@
 .kitchen-now { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .kitchen-now > div { background: var(--sunken); border-radius: 10px; padding: 14px; } .kitchen-now .display { display: block; font-size: 38px; }
 .alert-row { display: flex; gap: 14px; width: 100%; padding: 14px; border-bottom: 1px solid var(--line); align-items: flex-start; } .alert-row:hover { background: var(--sunken); } .alert-row.fresh { background: var(--accent-soft); }
 @media (max-width: 720px) { .pairs.month > div:nth-child(even) > span { visibility: hidden; } .pairs { height: 220px; } .pairs b { font-size: 11px; } .page-head .filters .btn { flex: 1 1 auto; } .invoice-line { grid-template-columns: 62px 1fr 82px 44px; } .invoice-line > :first-child { grid-column: 1 / -1; } .line-edit.priced { grid-template-columns: 1fr 34px 1fr 44px; } .line-edit.priced > :first-child { grid-column: 1 / -1; } .count-input .input { width: 70px; } }
+
+.dispatch h2 { font-size: 20px; margin-bottom: 4px; } .dispatch { margin-top: 0; }
+.timeline-head, .timeline-row { display: grid; grid-template-columns: 172px minmax(0, 1fr) 44px; gap: 14px; align-items: center; border-bottom: 1px solid var(--line); } .timeline-head { border-bottom: 1.5px solid var(--text); padding-bottom: 8px; }
+.timeline-row { min-height: 104px; } .timeline-row .who { font-size: 18px; } .free { color: var(--ok-text); }
+.timeline-track { position: relative; height: 22px; } .timeline-track > span:not(.leg) { position: absolute; } .timeline-row .timeline-track { height: 66px; }
+.timeline .now { position: absolute; top: -19px; bottom: -20px; width: 2px; background: var(--danger); z-index: 1; }
+.leg { position: absolute; border-radius: 5px; display: flex; align-items: center; padding-left: 8px; font-weight: 760; font-size: 18px; overflow: hidden; white-space: nowrap; } .leg.wait, .legend .wait { background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); }
+.leg.road, .legend .road { background: var(--accent); color: var(--on-accent); } .leg.planned, .legend .planned { box-shadow: inset 0 0 0 2px var(--text); }
+.legend { display: flex; gap: 8px 22px; flex-wrap: wrap; margin: 14px 0 26px; } .legend i { width: 18px; height: 18px; border-radius: 4px; } .legend .now { position: static; width: 3px; }
+.dispatch-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; border-top: 1.5px solid var(--text); padding-top: 16px; } .dispatch-stats > div { display: flex; flex-direction: column; } .dispatch-stats dd { font-size: 40px; }
+.wait-row { display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); } .wait-row .display { font-size: 36px; }
+@media (max-width: 720px) { .timeline-head, .timeline-row { grid-template-columns: 112px minmax(0, 1fr) 32px; gap: 8px; } .timeline-head .timeline-track > span:nth-child(even) { display: none; } .leg { padding-left: 3px; font-size: 14px; letter-spacing: -.02em; } .dispatch-stats { grid-template-columns: 1fr 1fr; } }

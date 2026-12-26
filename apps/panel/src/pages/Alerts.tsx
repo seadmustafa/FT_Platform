@@ -6,12 +6,14 @@ import { ErrorNotice, Icon, Input, Switch, useApp } from '@ft/ui';
 import { currentPush, pushSupported, startPush, stopPush } from '../push';
 import { useSession } from '../session';
 
-const ICONS: Record<AlertKind, IconName> = { CANCELLATION: 'x', TILL_OFFLINE: 'net', CASH_DIFFERENCE: 'cash', STOCK_LOW: 'box', STOCK_MISSING: 'box', PRICE_UP: 'chart', LOW_REVIEW: 'star', FISCAL_LATE: 'print', WEEKLY_REPORT: 'chart', NEW_ORDER: 'bag' };
+const ICONS: Record<AlertKind, IconName> = { CANCELLATION: 'x', TILL_OFFLINE: 'net', CASH_DIFFERENCE: 'cash', STOCK_LOW: 'box', STOCK_MISSING: 'box', PRICE_UP: 'chart', LOW_REVIEW: 'star', FISCAL_LATE: 'print', WEEKLY_REPORT: 'chart', NEW_ORDER: 'bag', DELIVERY_WAITING: 'moto', DELIVERY_RETURNED: 'moto', DELIVERY_PROBLEM: 'warn', COURIER_CASH: 'cash' };
 const target = (a: AlertItem): string => {
   const branch = a.branchId ? `?branch=${a.branchId}` : '';
   switch (a.kind) {
     case 'CANCELLATION': return `/orders${branch}&view=CANCELLED`;
     case 'NEW_ORDER': return `/orders${branch}`;
+    case 'DELIVERY_WAITING': case 'DELIVERY_RETURNED': case 'COURIER_CASH': return `/deliveries${branch}`;
+    case 'DELIVERY_PROBLEM': return `/orders${branch}`;
     case 'TILL_OFFLINE': return `/branch/${a.branchId}`;
     case 'CASH_DIFFERENCE': return '/tills';
     case 'STOCK_LOW': case 'STOCK_MISSING': return `/stock${branch}`;

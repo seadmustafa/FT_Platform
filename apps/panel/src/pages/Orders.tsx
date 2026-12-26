@@ -14,7 +14,7 @@ export function Orders() {
   const branches = useBranches();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(params.get('order'));
   const [composing, setComposing] = useState(false);
   const branch = params.get('branch') ?? '';
   const view = (params.get('view') as View | null) ?? 'ALL';

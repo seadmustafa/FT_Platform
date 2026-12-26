@@ -58,6 +58,14 @@ public class Fiscal {
         return existing.orElseGet(() -> issue(issued.id, new Subject(order.branchId(), order.id(), null), Kind.SALE, null, series, issued.ordinal, issued.issuedAt, order.total(), vat(order)));
     }
 
+    /** Kuponi që lëshohet vetë kur motoristi merr paratë te dera. */
+    @Transactional
+    public Document delivered(Order order) {
+        String series = series(order.branchId(), "-D");
+        Instant now = time.now();
+        return sale(order, series, new Issued(UUID.randomUUID(), next(series, now), now));
+    }
+
     /** Kur porosia pa kupon anulohet, nuk ka çfarë të korrigjohet. */
     @Transactional
     public Optional<Document> correction(Order order) {
