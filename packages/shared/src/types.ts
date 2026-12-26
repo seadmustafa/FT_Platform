@@ -89,3 +89,16 @@ export interface AudienceSize { audience: Audience; total: number; reachable: nu
 export interface Campaign extends Omit<Coupon, 'body'> { body: Text; audience: Audience; code?: string; sendAt: string; sentAt?: string; recipients: number; used: number; discountGiven: number }
 export interface RewardRow { id: number; productId: number; name: Text; price: number; points: number; active: boolean }
 export interface ReviewRow extends Review { orderId: string; number: number; branch: string; customer: string; repliedBy?: string; at: string }
+
+// ---------- WhatsApp ----------
+export type HandoffReason = 'ASKED' | 'ALLERGY' | 'COMPLAINT' | 'REFUND' | 'MEDIA' | 'UNCLEAR' | 'NO_AI';
+export interface Conversation {
+  id: number; phone: string; name: string; branchId?: number; locale: string; mode: 'BOT' | 'HUMAN'; handoffReason?: HandoffReason; assignedTo?: string;
+  draftVersion: number; unread: number; lastInboundAt?: string; lastMessageAt: string; lastMessage?: string;
+}
+export interface ChatMessage {
+  id: number; author: 'CUSTOMER' | 'BOT' | 'STAFF'; staff?: string; body: string; buttons: { id: string; title: string }[]; buttonId?: string;
+  state: 'RECEIVED' | 'HANDLED' | 'QUEUED' | 'SENT' | 'FAILED'; error?: 'window_closed' | 'not_configured' | 'refused' | string; at: string;
+}
+export interface ConversationDetail { conversation: Conversation; messages: ChatMessage[]; orders: Order[]; windowOpen: boolean }
+export interface WhatsAppStatus { connected: boolean; ai: boolean; simulator: boolean }

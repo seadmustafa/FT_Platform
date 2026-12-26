@@ -8,7 +8,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   use: { launchOptions: { executablePath: process.env.CHROMIUM_PATH }, locale: 'sq-AL', timezoneId: 'Europe/Tirane', screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   projects: [
-    { name: 'panel', testMatch: 'panel.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:5173' } },
+    { name: 'panel', testMatch: ['panel.spec.ts', 'whatsapp.spec.ts'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:5173' } },
     { name: 'customer', testMatch: 'customer.spec.ts', use: { ...devices['Pixel 7'], baseURL: 'http://localhost:8081' } },
   ],
   webServer: [

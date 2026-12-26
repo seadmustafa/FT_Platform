@@ -13,12 +13,14 @@ import { Orders } from './pages/Orders';
 import { Reviews } from './pages/Reviews';
 import { Staff } from './pages/Staff';
 import { Today } from './pages/Today';
+import { WaitingChats, WhatsApp } from './pages/WhatsApp';
 
 interface Page { path: string; label: MessageKey; icon: IconName; needs?: Permission; element: React.ReactNode }
 /** Radha e menusë. Katër të parat që personi sheh dalin poshtë në telefon; të tjerat te "Më shumë". */
 const PAGES: Page[] = [
   { path: 'today', label: 'nav.today', icon: 'home', needs: 'VIEW_REVENUE', element: <Today /> },
   { path: 'orders', label: 'nav.orders', icon: 'doc', element: <Orders /> },
+  { path: 'whatsapp', label: 'nav.whatsapp', icon: 'wa', needs: 'ACCEPT_ORDERS', element: <WhatsApp /> },
   { path: 'catalog', label: 'nav.catalog', icon: 'menu', needs: 'SET_AVAILABILITY', element: <Catalog /> },
   { path: 'reviews', label: 'nav.reviews', icon: 'star', needs: 'VIEW_REVENUE', element: <Reviews /> },
   { path: 'customers', label: 'nav.customers', icon: 'tel', needs: 'MANAGE_OFFERS', element: <Customers /> },
@@ -35,7 +37,7 @@ export function App() {
   if (!ready) return <div className="splash"><Logo size={64} /></div>;
   if (!me) return <Login />;
   const pages = PAGES.filter((p) => !p.needs || can(p.needs));
-  const link = (p: Page) => <NavLink key={p.path} to={`/${p.path}`} onClick={() => setMore(false)}><Icon name={p.icon} />{t(p.label)}</NavLink>;
+  const link = (p: Page) => <NavLink key={p.path} to={`/${p.path}`} onClick={() => setMore(false)}><Icon name={p.icon} />{t(p.label)}{p.path === 'whatsapp' && <WaitingChats />}</NavLink>;
   return (
     <div className="shell">
       <nav className="sidebar on-bar">

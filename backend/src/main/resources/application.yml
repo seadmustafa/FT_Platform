@@ -24,6 +24,18 @@ springdoc:
   api-docs.enabled: ${API_DOCS:false}
 
 app:
+  ai:
+    # Çelësi i Claude nga platform.claude.com. Pa të, bisedat i kalojnë stafit.
+    key: ${ANTHROPIC_API_KEY:}
+    # Nis me modelin më të lirë. Nëse nuk i kupton mirë porositë: claude-sonnet-5-6.
+    model: ${AI_MODEL:claude-haiku-5-5}
+  whatsapp:
+    # Nga Meta for Developers > WhatsApp > API Setup dhe App settings > Basic.
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    token: ${WHATSAPP_TOKEN:}
+    app-secret: ${WHATSAPP_APP_SECRET:}
+    verify-token: ${WHATSAPP_VERIFY_TOKEN:}
+    graph-url: ${WHATSAPP_GRAPH_URL:https://graph.facebook.com/v26.0}
   sms:
     # Pa këto, kodet nuk dërgohen dot (në profilin demo kodi është gjithmonë 123456).
     twilio-account: ${TWILIO_ACCOUNT_SID:}

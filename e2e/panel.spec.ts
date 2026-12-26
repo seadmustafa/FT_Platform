@@ -31,9 +31,9 @@ test('porosi me telefon, pastaj anulim me PIN që mbetet në histori', async ({ 
   await expect(dialog.getByText('Medium Menu')).toBeVisible();
 });
 
-test('arkëtari sheh vetëm porositë', async ({ page }) => {
+test('arkëtari sheh vetëm porositë dhe bisedat', async ({ page }) => {
   await signIn(page, 'elira');
-  await expect(page.getByRole('navigation').first().getByRole('link')).toHaveText(['Porositë']);
+  await expect(page.getByRole('navigation').first().getByRole('link')).toHaveText(['Porositë', 'WhatsApp']);
 });
 
 test('gjuha dhe pamja ndryshojnë pa u rihapur', async ({ page }) => {

@@ -30,6 +30,14 @@
 
 **Fshirja e llogarisë.** Hiqen emri, numri, adresat dhe komentet. Porositë dhe shumat mbeten pa person.
 
+**AI kupton, serveri vendos.** Claude kthen vetëm kodet e produkteve dhe qëllimin e klientit, sipas një skeme. Serveri kontrollon menunë, llogarit shumën dhe shkruan përmbledhjen. Asnjë porosi nuk krijohet pa konfirmimin e klientit dhe asnjë nuk gatuhet pa pranimin e stafit.
+
+**Një person merr çdo rast të ndjeshëm.** Alergjitë, ankesat, rimbursimet, zëri, fotot dhe çdo gabim i AI-së i kalojnë stafit. Kur shkruan stafi, asistenti hesht derisa t'i kthehet biseda.
+
+**Çfarë i dërgohet Claude.** Menuja, emri i klientit dhe mesazhet e bisedës; numri i telefonit jo, përveç kur klienti e shkruan vetë. Modeli fillestar është Claude Haiku 5.5, më i liri; `AI_MODEL` e ndryshon pa prekur kodin. Nëse filtri i sigurisë refuzon një mesazh, bisedën e merr stafi (me Sonnet provohet më parë një model tjetër). Bisedat te ne fshihen 90 ditë pas mesazhit të fundit.
+
+**Dritarja 24-orëshe.** WhatsApp lejon tekst të lirë vetëm deri në 24 orë pas mesazhit të fundit të klientit. Për më vonë duhen mesazhe model të miratuara nga Meta, që ende nuk janë ndërtuar.
+
 ## Çfarë duhet konfirmuar nga klienti
 
 - Mishrat, salcat dhe sa mishra lejon çdo madhësi. Emrat dhe çmimet vijnë nga faqja publike në Wolt (Komuna e Parisit, dhjetor 2026).
@@ -38,3 +46,4 @@
 - Kufiri 1.000 L për anulimin me dy persona dhe tarifa 200 L e dërgesës.
 - 1 pikë për çdo 10 L, shpërblimet me pikë dhe rrezja 4 km e dërgesës.
 - Kush i mbulon zbritjet e ofertave kur pronarët janë të ndryshëm: filiali ku përdoret kuponi, apo qendra.
+- Teksti që u tregon klientëve në WhatsApp se përgjigjet një asistent dhe se si ruhen bisedat.

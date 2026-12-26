@@ -118,9 +118,14 @@ public class OrderService {
         return changed(id, null, status, by, Map.of());
     }
 
+    /** Hedh gabim kur filiali, ora ose adresa nuk lejojnë një porosi nga klienti. Nuk ndryshon asgjë. */
+    public void check(OrderInput in) {
+        requireOrderable(branches.get(in.branchId()), in, time.now());
+    }
+
     /** Klienti porosit vetëm kur filiali është hapur, ose për një orë kur do të jetë hapur, dhe brenda zonës së dërgesës. */
     private void requireOrderable(Branches.Branch branch, OrderInput in, Instant now) {
-        if (!branch.onlineOrdering()) throw ApiException.bad("branch_closed");
+        if (!branch.active() || !branch.onlineOrdering()) throw ApiException.bad("branch_closed");
         Instant at = in.scheduledFor() == null ? now : in.scheduledFor();
         if (in.scheduledFor() != null && (at.isBefore(now.plus(Duration.ofMinutes(20))) || at.isAfter(now.plus(Duration.ofDays(2))))) throw ApiException.bad("time_not_available");
         if (!Branches.opening(branch, at).open()) throw ApiException.bad("branch_closed");

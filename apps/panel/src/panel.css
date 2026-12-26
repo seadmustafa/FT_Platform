@@ -38,6 +38,20 @@
 .cart { background: var(--sunken); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-self: start; position: sticky; top: 0; }
 .seg { display: flex; gap: 6px; } .seg .option { flex: 1; justify-content: center; min-height: 44px; }
 
+.badge { margin-left: auto; background: var(--danger); color: var(--on-danger, #fff); border-radius: 99px; min-width: 22px; height: 22px; padding: 0 7px; display: inline-grid; place-items: center; font-size: 13px; font-weight: 720; }
+.inbox { display: grid; grid-template-columns: 320px minmax(0, 1fr); height: calc(100dvh - 190px); min-height: 460px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.inbox-list { overflow: auto; border-right: 1px solid var(--line); }
+.inbox-row { display: flex; flex-direction: column; gap: 5px; width: 100%; text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); } .inbox-row:hover { background: var(--sunken); } .inbox-row[aria-current='true'] { background: var(--accent-soft); }
+.inbox-last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chat-none { display: grid; place-items: center; }
+.chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .chat-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); } .chat-head h2 { font-size: 19px; }
+.chat-state { padding: 9px 18px; background: var(--sunken); } .chat-state.alert { background: var(--accent); color: var(--on-accent); }
+/* Me radhë të kundërt, shfletuesi e mban vetë pamjen te mesazhi i fundit. */
+.chat-log { flex: 1; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column-reverse; } .chat-log > div { display: flex; flex-direction: column; gap: 9px; margin-bottom: auto; } .chat-day { align-self: center; color: var(--muted); font-size: 14px; padding: 6px; }
+.bubble { align-self: flex-start; max-width: min(78%, 480px); background: var(--sunken); border-radius: 4px 14px 14px 14px; padding: 9px 13px; } .bubble.ours { align-self: flex-end; background: var(--accent-soft); border-radius: 14px 4px 14px 14px; }
+.bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; } .bubble-time { text-align: right; }
+.bubble-buttons { display: grid; margin: 8px -13px -9px; } .bubble-buttons > * { border-top: 1px solid var(--line); min-height: 42px; display: grid; place-items: center; font-weight: 680; } .bubble-buttons button:hover { background: var(--accent); color: var(--on-accent); }
+.chat-order { padding: 12px 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; } .chat-write { padding: 12px 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; } .chat-write textarea { min-height: 46px; resize: none; }
+
 .pane { background: var(--sunken); border-radius: 14px; padding: 22px; } .pane .option { background: var(--bg); }
 .login { min-height: 100dvh; display: grid; grid-template-columns: 1.2fr 1fr; } .login-brand { background: var(--accent); color: var(--on-accent); padding: 5vw; display: flex; flex-direction: column; justify-content: space-between; gap: 30px; overflow: hidden; } .login form { padding: 5vw; display: flex; flex-direction: column; gap: 18px; justify-content: center; max-width: 480px; width: 100%; }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 28px; }
@@ -47,6 +61,7 @@
 
 @media (max-width: 1100px) { .split, .composer { grid-template-columns: 1fr; } .cart { position: static; } }
 @media (max-width: 720px) {
+  .inbox { grid-template-columns: 1fr; height: calc(100dvh - 210px); } .page:has(.has-open) > :is(.page-head, .notice) { display: none; } .inbox.has-open { height: calc(100dvh - 125px); } .inbox-list { border-right: 0; } .inbox.has-open .inbox-list, .inbox:not(.has-open) .chat-none { display: none; }
   .shell { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } .sidebar { display: none; } .page { padding: 18px 16px 30px; }
   .tabbar { display: flex; border-top: 1px solid var(--line); background: var(--surface); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); } .tabbar a, .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 620; color: var(--muted); text-decoration: none; padding: 6px 2px; border-radius: 8px; }
   .tabbar a.active { background: var(--accent); color: var(--on-accent); }

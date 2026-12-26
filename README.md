@@ -10,7 +10,7 @@ Një sistem për të 7 filialet: menuja qendrore, porositë nga çdo kanal, anul
 |---|---|---|
 | `phase-1-base` | Serveri, menuja, stafi me role, porositë, anulimet, paneli web | Gati |
 | `phase-2-customer-app` | Aplikacioni i klientit, pikët, kuponët, ofertat, njoftimet, vlerësimet | Gati |
-| `phase-3-whatsapp-ai` | Porosi nga WhatsApp me AI | Në radhë |
+| `phase-3-whatsapp-ai` | Porosi nga WhatsApp me AI, biseda për stafin | Gati |
 | `phase-4-pos-kitchen-fiscal` | Kasa online dhe offline, kuzhina, fiskalizimi në provë | Në radhë |
 | `phase-5-inventory-reports` | Recetat, stoku, kostot, raportet, menaxheri në telefon | Në radhë |
 | `phase-6-delivery` | Aplikacioni i motoristit, caktimi, cash-i | Në radhë |
@@ -40,6 +40,8 @@ Përdoruesit e provës (fjalëkalimi `frenchtacos`):
 
 Aplikacioni i klientit: hyr me `069 555 0177` dhe kodin `123456`. Në profilin demo ky kod vlen për çdo numër dhe asnjë SMS nuk dërgohet. Nga një telefon i vërtetë, nise me adresën e kompjuterit në rrjet: `EXPO_PUBLIC_API_URL=http://192.168.1.10:8080 npm run customer`.
 
+WhatsApp pa llogari të Meta-s: te paneli hap **WhatsApp** dhe shtyp **Provo si klient**. Pa `ANTHROPIC_API_KEY`, profili demo kupton vetëm fjali të thjeshta si "2 medium me döner pule dhe garlic, te rruga e elbasanit". Me çelësin, përgjigjet Claude.
+
 ## Struktura
 
 ```
@@ -65,6 +67,8 @@ Pamja e çelët dhe e errët ndjekin pajisjen ose zgjedhjen e personit. Ngjyrat 
 2. Vendos adresën e serverit te `eas.json` (`EXPO_PUBLIC_API_URL`), pastaj `npx eas-cli build --profile preview` për provë dhe `--profile production` për dyqanet.
 3. Publikimi kërkon llogari Apple Developer dhe Google Play Console.
 4. SMS-të shkojnë me Twilio: plotëso `TWILIO_*` te `.env`. Pa to askush nuk hyn dot jashtë profilit demo.
+5. WhatsApp: krijo një aplikacion te Meta for Developers, plotëso `WHATSAPP_*` te `.env` dhe vendos webhook-un `https://<domeni>/api/public/whatsapp/webhook` me fushën `messages`. `WHATSAPP_VERIFY_TOKEN` e zgjedh vetë, të tjerat i jep Meta.
+6. Asistenti: `ANTHROPIC_API_KEY` nga [Claude Console](https://platform.claude.com). Pa të, çdo bisedë i kalon stafit.
 
 ## Testet
 

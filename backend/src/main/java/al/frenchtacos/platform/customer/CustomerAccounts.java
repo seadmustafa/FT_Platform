@@ -77,6 +77,7 @@ public class CustomerAccounts {
         if (db.sql("select exists (select 1 from orders where customer_id = ? and status in ('PENDING','PREPARING','READY','OUT_FOR_DELIVERY'))").param(id).query(Boolean.class).single()) {
             throw ApiException.conflict("order_in_progress");
         }
+        db.sql("delete from conversation where phone = (select phone from customer where id = ?)").param(id).update();
         db.sql("update orders set customer_name = null, customer_phone = null, address = null where customer_id = ?").param(id).update();
         db.sql("update review set comment = null where customer_id = ?").param(id).update();
         db.sql("delete from customer_address where customer_id = ?").param(id).update();
