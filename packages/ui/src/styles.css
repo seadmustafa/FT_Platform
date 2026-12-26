@@ -34,7 +34,7 @@ h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 18px; }
 .btn.quiet { background: none; } .btn.outline-danger:not(:disabled) { background: none; color: var(--danger-text); box-shadow: inset 0 0 0 2px var(--danger); }
 .btn.big { min-height: 60px; font-size: 19px; border-radius: 11px; } .btn.square { width: 44px; padding: 0; } .btn.full { width: 100%; }
 
-.tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; font-size: 14px; font-weight: 650; background: var(--sunken); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; font-size: 14px; font-weight: 650; background: var(--sunken); white-space: nowrap; flex-shrink: 0; }
 .tag.accent { background: var(--accent); color: var(--on-accent); } .tag.danger { background: var(--danger-soft); color: var(--danger-text); } .tag.ok { background: var(--ok-soft); color: var(--ok-text); }
 .tag.pink { background: var(--pink); color: var(--on-pink); } .tag.strong { background: var(--strong); color: var(--on-strong); }
 

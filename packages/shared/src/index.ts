@@ -5,5 +5,6 @@ export * from './format';
 export * from './i18n';
 export * from './pos';
 export * from './print';
+export * from './stock';
 export * from './theme';
 export * from './types';

@@ -15,7 +15,7 @@ export interface ApiConfig {
 export type Api = ReturnType<typeof createApi>;
 
 export function createApi({ baseUrl, token, headers, onSignedOut }: ApiConfig) {
-  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function send(method: string, path: string, body?: unknown): Promise<Response> {
     const auth = token();
     const form = typeof FormData !== 'undefined' && body instanceof FormData;
     let response: Response;
@@ -28,15 +28,17 @@ export function createApi({ baseUrl, token, headers, onSignedOut }: ApiConfig) {
     } catch {
       throw new ApiError(0, 'offline');
     }
-    if (response.ok) {
-      const text = await response.text();
-      return (text ? JSON.parse(text) : undefined) as T;
-    }
+    if (response.ok) return response;
     const problem = await response.json().catch(() => ({}));
     if (response.status === 401 && auth && !problem.code) onSignedOut?.();
     throw new ApiError(response.status, problem.code ?? (response.status === 403 ? 'forbidden' : response.status >= 500 ? 'server_error' : 'unknown'), problem.details ?? {});
   }
+  async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const text = await (await send(method, path, body)).text();
+    return (text ? JSON.parse(text) : undefined) as T;
+  }
   return {
+    file: async (path: string) => (await send('GET', path)).blob(),
     get: <T>(path: string) => request<T>('GET', path),
     post: <T = void>(path: string, body: unknown = {}) => request<T>('POST', path, body),
     put: <T = void>(path: string, body: unknown = {}) => request<T>('PUT', path, body),

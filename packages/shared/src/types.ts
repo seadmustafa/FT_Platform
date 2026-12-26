@@ -3,7 +3,7 @@ export type Text = { sq: string } & Record<string, string>;
 
 export type Role = 'CASHIER' | 'KITCHEN' | 'MANAGER' | 'OWNER' | 'HQ';
 export type Permission =
-  | 'SELL' | 'ACCEPT_ORDERS' | 'RUN_KITCHEN' | 'REQUEST_CANCEL' | 'APPROVE_CANCEL' | 'VIEW_REVENUE' | 'ADD_EXPENSES' | 'SET_AVAILABILITY'
+  | 'SELL' | 'ACCEPT_ORDERS' | 'RUN_KITCHEN' | 'REQUEST_CANCEL' | 'APPROVE_CANCEL' | 'VIEW_REVENUE' | 'ADD_EXPENSES' | 'SET_AVAILABILITY' | 'MANAGE_STOCK'
   | 'MANAGE_OFFERS' | 'ALL_BRANCHES' | 'EDIT_CATALOG' | 'MANAGE_STAFF' | 'EDIT_SETTINGS';
 export interface StaffUser { id: number; username: string; displayName: string; role: Role; locale: string; branchIds: number[] }
 export interface Me { staff: StaffUser; permissions: Permission[] }
@@ -34,7 +34,7 @@ export interface CatalogOverview { categories: Category[]; optionGroups: OptionG
 export type Channel = 'COUNTER' | 'PHONE' | 'APP' | 'WHATSAPP' | 'WOLT';
 export type Fulfilment = 'PICKUP' | 'DELIVERY' | 'DINE_IN';
 export type OrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'OUT_FOR_DELIVERY' | 'COMPLETED' | 'REJECTED' | 'CANCELLED';
-export type Payment = 'CASH' | 'CARD_TERMINAL' | 'MIXED';
+export type Payment = 'CASH' | 'CARD_TERMINAL' | 'MIXED' | 'BANK';
 export type CancelReason = 'CUSTOMER_LEFT' | 'WRONG_ORDER' | 'OUT_OF_STOCK' | 'KITCHEN_DELAY' | 'PAYMENT_FAILED' | 'NOT_DELIVERED' | 'OTHER';
 export type FoodFate = 'DISCARDED' | 'NOT_COOKED' | 'GIVEN_AWAY';
 export interface Address { street: string; entrance?: string; floor?: string; apartment?: string; landmark?: string; lat?: number; lng?: number }
@@ -115,9 +115,53 @@ export type CashEntryKind = 'EXPENSE' | 'DROP' | 'ADD';
 export interface ShiftReport { shift: Shift; orders: number; cash: number; card: number; entries: { id: string; kind: CashEntryKind; amount: number; note: string; by: string; at: string }[] }
 export interface TillState { shift?: Shift; lastNumber: number; lastOrdinal: number; year: number; fiscalWaiting: number; explainOver: number }
 export interface FiscalDocument {
-  id: string; orderId: string; kind: 'SALE' | 'CORRECTION'; correctsId?: string; branchId: number; branch: string; orderNumber: number; series: string; year: number; ordinal: number; nipt: string; issuedAt: string;
+  id: string; orderId?: string; invoiceId?: string; buyer?: string; buyerNipt?: string; kind: 'SALE' | 'CORRECTION'; correctsId?: string; branchId: number; branch: string; orderNumber?: number; series: string; year: number; ordinal: number; nipt: string; issuedAt: string;
   total: number; vat: { rate: number; net: number; vat: number }[]; nslf: string; nivf?: string; test: boolean; state: 'QUEUED' | 'REGISTERED'; attempts: number; lastError?: string; registeredAt?: string; deadline: string;
 }
 export interface OrderReceipt { order: Order; documents: FiscalDocument[] }
 export interface HallScreen { ready: { number: number; calledAt: string }[]; preparing: number[]; averageMinutes?: number }
 export interface KnownCustomer { name: string; orders: number; lastOrder?: Order; lastAddress?: Address }
+
+// ---------- recetat dhe magazina ----------
+export type Unit = 'G' | 'ML' | 'PCS';
+/** "cost" është lekë pa TVSH për kg, litër ose copë; sasitë janë gjithmonë në g, ml ose copë. */
+export interface Ingredient { id: number; code: string; name: Text; unit: Unit; pack: number; daily: boolean; active: boolean; cost?: number; lastPrice?: number }
+export interface RecipeLine { ingredientId?: number; componentId?: number; quantity: number }
+export interface Recipe { id: number; productId?: number; optionId?: number; version: number; portion: number; lines: RecipeLine[]; steps?: Partial<Text>; note?: string; by?: string; at: string }
+export interface CostRow { kind: 'INGREDIENT' | 'COMPONENT' | 'CHOICE'; id: number; name: Text; quantity: number; unit?: Unit; cost?: number; choices: number }
+export interface ProductCost { productId: number; name: Text; category: string; art: string; price?: number; vatRate: number; version?: number; cost?: number }
+export interface ProductRecipe { product: ProductCost; rows: CostRow[]; recipe?: Recipe; versions: Recipe[] }
+export interface OptionRecipe { optionId: number; group: string; kind: GroupKind; name: Text; recipe?: Recipe; cost?: number }
+export interface StockItem { ingredient: Ingredient; quantity: number; countedAt?: string; perDay: number; daysLeft?: number; toOrder: number; portion?: { product: Text; each: number } }
+export interface Transfer { id: string; fromBranchId: number; from: string; toBranchId: number; to: string; sentBy: string; sentAt: string; receivedAt?: string; value: number; lines: { ingredientId: number; quantity: number }[] }
+export interface StockOverview { branchId: number; explainOver: number; items: StockItem[]; incoming: Transfer[]; recentTransfers: Transfer[] }
+export type MovementKind = 'SALE' | 'RETURN' | 'DELIVERY' | 'WASTE' | 'COUNT' | 'TRANSFER_OUT' | 'TRANSFER_IN';
+export interface Movement { at: string; kind: MovementKind; ingredientId: number; quantity: number; value: number; reason?: string; note?: string; by?: string; orderNumber?: number }
+
+// ---------- paratë dhe raportet ----------
+export const EXPENSE_CATEGORIES = ['SUPPLIES', 'REPAIR', 'ENERGY', 'FUEL', 'WAGES', 'RENT', 'GOODS', 'OTHER'] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export type PaidFrom = 'DRAWER' | 'BANK' | 'OWNER';
+export interface Expense { id: string; branchId: number; branch: string; category: ExpenseCategory; amount: number; description: string; paidFrom: PaidFrom; fromDay: string; toDay: string; photo: boolean; by: string; at: string; voidedAt?: string }
+export interface InvoiceLine { description: string; quantity: number; unitPrice: number; vatRate: number }
+export interface Buyer { nipt: string; name: string; address?: string }
+export interface Invoice { id: string; branchId: number; branch: string; orderNumber?: number; buyer: Buyer; lines: InvoiceLine[]; payment: 'CASH' | 'BANK'; total: number; by: string; at: string; documents: FiscalDocument[] }
+export type Period = 'DAY' | 'WEEK' | 'MONTH';
+export interface ReportDay { day: string; revenue: number; orders: number; previous: number }
+export interface ReportProduct { productId: number; name: Text; pieces: number; revenue: number; net: number; cost?: number; previousPieces: number }
+export interface Report {
+  period: Period; from: string; to: string; running: boolean; asOf: string; revenue: number; orders: number; discounts: number; previousRevenue: number; previousOrders: number; cancellations: number; cancelled: number;
+  days: ReportDay[]; branches: { branchId: number; name: string; revenue: number; orders: number; previous: number }[]; products: ReportProduct[]; channels: { channel: Channel; orders: number; revenue: number }[];
+}
+export type CostKey = 'INGREDIENTS' | 'WASTE' | 'MISSING' | 'WOLT' | ExpenseCategory;
+export interface Profit { period: Period; from: string; to: string; running: boolean; asOf: string; gross: number; net: number; invoices: number; costs: { key: CostKey; amount: number }[]; left: number; unknownCosts: number }
+export interface BranchNow {
+  branchId: number; name: string; revenue: number; orders: number; minutesToReady?: number; cash: number; card: number; bank: number; unpaid: number; waiting: number; preparing: number; ready: number; outForDelivery: number;
+  onShift: { person: string; device: string; since: string }[]; tills: { name: string; online: boolean; seenAt?: string }[];
+}
+export interface BranchCancellations { from: string; to: string; count: number; total: number; orders: number; share: number; networkShare: number; people: { person: string; count: number; total: number; selfApproved: number }[]; reasons: { reason: CancelReason; count: number }[] }
+
+export const ALERT_KINDS = ['CANCELLATION', 'TILL_OFFLINE', 'CASH_DIFFERENCE', 'STOCK_LOW', 'STOCK_MISSING', 'PRICE_UP', 'LOW_REVIEW', 'FISCAL_LATE', 'WEEKLY_REPORT', 'NEW_ORDER'] as const;
+export type AlertKind = (typeof ALERT_KINDS)[number];
+export interface AlertItem { id: number; kind: AlertKind; branchId?: number; branch?: string; title: string; body: string; at: string; unread: boolean }
+export interface AlertInbox { alerts: AlertItem[]; unread: number; preference: { cancelOver: number; muted: AlertKind[] } }

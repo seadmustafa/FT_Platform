@@ -1,5 +1,6 @@
 package al.frenchtacos.platform.pos;
 
+import al.frenchtacos.platform.alert.Alerts;
 import al.frenchtacos.platform.auth.StaffUser;
 import al.frenchtacos.platform.common.ApiException;
 import al.frenchtacos.platform.common.Audit;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,15 +32,21 @@ public class Shifts {
     private final Settings settings;
     private final Audit audit;
     private final BusinessTime time;
+    private final Alerts alerts;
+    private final ApplicationEventPublisher events;
 
-    Shifts(JdbcClient db, Json json, Settings settings, Audit audit, BusinessTime time) {
+    Shifts(JdbcClient db, Json json, Settings settings, Audit audit, BusinessTime time, Alerts alerts, ApplicationEventPublisher events) {
         this.db = db;
         this.json = json;
         this.settings = settings;
         this.audit = audit;
         this.time = time;
+        this.alerts = alerts;
+        this.events = events;
     }
 
+    /** Një shpenzim i shënuar te arka; hyn vetë te shpenzimet e filialit. */
+    public record CashSpent(UUID entryId, long branchId, int amount, String note, long staffId, Instant at) {}
     public enum EntryKind { EXPENSE, DROP, ADD }
     public record Entry(UUID id, EntryKind kind, int amount, String note, String by, Instant at) {}
     /** "expected" del vetëm pasi turni mbyllet, që numërimi të mos bëhet mbrapsht. */
@@ -62,7 +70,19 @@ public class Shifts {
         if (db.sql("insert into cash_entry (id, shift_id, kind, amount, note, staff_id, at) values (?, ?, ?, ?, ?, ?, ?) on conflict (id) do nothing")
                 .params(id, shift.id, kind.name(), amount, note, by.id(), BusinessTime.db(at == null ? time.now() : at)).update() > 0) {
             audit.record("cash." + kind.name().toLowerCase(), note, device.branchId(), by.id(), null, null, Map.of("amount", amount));
+            if (kind == EntryKind.EXPENSE) events.publishEvent(new CashSpent(id, device.branchId(), amount, note, by.id(), at == null ? time.now() : at));
         }
+    }
+
+    /** Para që hyjnë ose dalin nga sirtari me një dokument të panelit. Kërkon një turn të hapur, që numërimi të dalë i saktë. */
+    @Transactional
+    public void entryFromPanel(long branchId, UUID id, EntryKind kind, int amount, String note, StaffUser by) {
+        db.sql("insert into cash_entry (id, shift_id, kind, amount, note, staff_id, at) values (?, ?, ?, ?, ?, ?, ?)").params(id, openInBranch(branchId), kind.name(), amount, note, by.id(), BusinessTime.db(time.now())).update();
+    }
+
+    /** Turni ku regjistrohet një pagesë me para në dorë nga paneli. */
+    public UUID openInBranch(long branchId) {
+        return db.sql("select id from shift where branch_id = ? and closed_at is null order by opened_at limit 1 for update").param(branchId).query(UUID.class).optional().orElseThrow(() -> ApiException.conflict("no_open_shift"));
     }
 
     @Transactional
@@ -94,6 +114,7 @@ public class Shifts {
         db.sql("update shift set closed_at = ?, closed_by = ?, counted = ?, expected = ?, denominations = cast(? as jsonb), explanation = ? where id = ?")
             .params(BusinessTime.db(time.now()), by.id(), counted, expected, json.write(denominations), explanation, shift.id).update();
         audit.record("shift.closed", device, shift.branchId, by.id(), null, Map.of("expected", expected), difference == 0 ? Map.of("counted", counted) : Map.of("counted", counted, "difference", difference));
+        if (Math.abs(difference) > settings.integer("shift.explainOver")) alerts.raise("shift:" + shift.id, Alerts.Kind.CASH_DIFFERENCE, shift.branchId, Map.of("difference", difference, "person", shift.staff));
         return report(shift.id);
     }
 

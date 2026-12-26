@@ -1,0 +1,1 @@
+{ "name": "French Tacos, paneli", "short_name": "French Tacos", "start_url": "./", "display": "standalone", "background_color": "#24130D", "theme_color": "#24130D", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

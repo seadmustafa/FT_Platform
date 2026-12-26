@@ -51,11 +51,14 @@ function Values({ values }: { values?: Record<string, unknown> }) {
   if (!values) return null;
   const show = (key: string, value: unknown): string => {
     if (typeof value === 'boolean') return t(value ? 'common.yes' : 'common.no');
+    if (key === 'lines') return t('audit.lines', { n: String(value) });
+    if (key === 'version') return t('audit.version', { n: String(value) });
+    if (key === 'lost') return value === 0 ? '' : t('audit.lost', { amount: lek(Number(value)) });
     if (typeof value === 'number') return ['total', 'price', 'value', 'amount', 'cost'].includes(key) ? lek(value) : String(value);
     if (Array.isArray(value)) return value.map((id) => branches.find((b) => b.id === id)?.name ?? String(id)).join(', ');
     if (key === 'effectiveAt') return `${date(String(value), locale)} ${time(String(value))}`;
     const text = String(value);
-    for (const prefix of ['status', 'role', 'cancel', 'reject', 'catalog'] as const) {
+    for (const prefix of ['status', 'role', 'cancel', 'reject', 'catalog', 'waste', 'cost', 'paidFrom'] as const) {
       const key = `${prefix}.${text}` as MessageKey;
       if (/^[A-Z_]+$/.test(text) && t(key) !== key) return t(key);
     }

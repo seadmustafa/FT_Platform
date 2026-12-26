@@ -12,7 +12,7 @@ Një sistem për të 7 filialet: menuja qendrore, porositë nga çdo kanal, anul
 | `phase-2-customer-app` | Aplikacioni i klientit, pikët, kuponët, ofertat, njoftimet, vlerësimet | Gati |
 | `phase-3-whatsapp-ai` | Porosi nga WhatsApp me AI, biseda për stafin | Gati |
 | `phase-4-pos-kitchen-fiscal` | Arka online dhe offline, kuzhina, salla me zë, fiskalizimi në provë | Gati |
-| `phase-5-inventory-reports` | Recetat, stoku, kostot, raportet, menaxheri në telefon | Në radhë |
+| `phase-5-inventory-reports` | Recetat, stoku, kostot, raportet, menaxheri në telefon | Gati |
 | `phase-6-delivery` | Aplikacioni i motoristit, caktimi, cash-i | Në radhë |
 
 ## Provoje
@@ -44,6 +44,10 @@ Aplikacioni i klientit: hyr me `069 555 0177` dhe kodin `123456`. Në profilin d
 Arka: hap `http://localhost:5174`, hyr një herë si `mira` dhe zgjidh **Arka**, pastaj puno me PIN-in e `elira`. Kuzhina dhe salla lidhen njësoj nga një dritare private ose një kompjuter tjetër. Për ta provuar pa internet, fike rrjetin nga mjetet e shfletuesit: shitja vazhdon dhe dërgohet kur ta ndezësh.
 
 WhatsApp pa llogari të Meta-s: te paneli hap **WhatsApp** dhe shtyp **Provo si klient**. Pa `ANTHROPIC_API_KEY`, profili demo kupton vetëm fjali të thjeshta si "2 medium me döner pule dhe garlic, te rruga e elbasanit". Me çelësin, përgjigjet Claude.
+
+Recetat dhe kostot e profilit demo janë shembuj për provë, jo të dhëna të French Tacos. Në një instalim të ri lista e përbërësve nis bosh.
+
+Njoftimet në telefon: hap panelin me HTTPS, në iPhone shtoje më parë te ekrani bazë, pastaj ndizi te **Njoftimet**.
 
 ## Struktura
 

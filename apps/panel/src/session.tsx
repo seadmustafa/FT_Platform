@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { ApiError, createApi, type Api, type Branch, type Me, type Permission } from '@ft/shared';
 import { StaffAccessContext } from '@ft/ui';
+import { stopPush } from './push';
 
 const TOKEN = 'ft.panel.token';
 interface Session { api: Api; me: Me | null; ready: boolean; can: (p: Permission) => boolean; signIn: (username: string, password: string) => Promise<Me>; signOut: () => void }
@@ -34,7 +35,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setToken(result.token);
         return result.user;
       },
-      signOut: () => { void api.post('/api/auth/logout').catch(() => {}); forget(); },
+      // Njoftimet ndalen para daljes, që telefoni të mos marrë më shifrat e filialit.
+      signOut: () => { void stopPush(api).catch(() => {}).then(() => api.post('/api/auth/logout')).catch(() => {}).finally(forget); },
     };
   }, []);
 

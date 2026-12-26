@@ -4,9 +4,16 @@ import al.frenchtacos.platform.auth.StaffUser;
 import al.frenchtacos.platform.common.BusinessTime;
 import al.frenchtacos.platform.common.Json;
 import al.frenchtacos.platform.common.Rows;
+import al.frenchtacos.platform.common.Texts;
+import al.frenchtacos.platform.finance.Expenses;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,16 +22,23 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 class ReportController {
-    /** Xhiro quhet çdo porosi e pranuar dhe e paanuluar. */
-    private static final String SOLD = "o.status not in ('PENDING','REJECTED','CANCELLED')";
+    private static final String SOLD = Reports.SOLD;
     private final JdbcClient db;
     private final Json json;
     private final BusinessTime time;
+    private final Reports reports;
+    private final WeeklyComment comments;
+    private final Workbooks workbooks;
+    private final Expenses expenses;
 
-    ReportController(JdbcClient db, Json json, BusinessTime time) {
+    ReportController(JdbcClient db, Json json, BusinessTime time, Reports reports, WeeklyComment comments, Workbooks workbooks, Expenses expenses) {
         this.db = db;
         this.json = json;
         this.time = time;
+        this.reports = reports;
+        this.comments = comments;
+        this.workbooks = workbooks;
+        this.expenses = expenses;
     }
 
     record BranchDay(long branchId, String name, int revenue, int orders, int cancellations, int open, Instant lastOrderAt) {}
@@ -67,6 +81,48 @@ class ReportController {
             .param("day", day).param("branches", scope).query(Attention.class).list();
         return new Today(day, now, branches.stream().mapToInt(BranchDay::revenue).sum(), branches.stream().mapToInt(BranchDay::orders).sum(),
             branches.stream().mapToInt(BranchDay::cancellations).sum(), lastWeek, branches, hours, channels, attention);
+    }
+
+    @GetMapping("/reports/period")
+    @PreAuthorize("hasAuthority('VIEW_REVENUE')")
+    Reports.Report period(@AuthenticationPrincipal StaffUser user, @RequestParam(defaultValue = "WEEK") Reports.Period period, @RequestParam(required = false) LocalDate day, @RequestParam(required = false) Long branchId) {
+        return reports.report(period, day, user.branchFilter(branchId));
+    }
+
+    @GetMapping("/reports/profit")
+    @PreAuthorize("hasAuthority('VIEW_REVENUE')")
+    Reports.Profit profit(@AuthenticationPrincipal StaffUser user, @RequestParam(defaultValue = "DAY") Reports.Period period, @RequestParam(required = false) LocalDate day, @RequestParam(required = false) Long branchId) {
+        return reports.profit(period, day, user.branchFilter(branchId));
+    }
+
+    @GetMapping("/reports/comment")
+    @PreAuthorize("hasAuthority('VIEW_REVENUE')")
+    Map<String, String> comment(@AuthenticationPrincipal StaffUser user, @RequestParam LocalDate day, @RequestParam(required = false) Long branchId, @RequestParam(required = false) String locale) {
+        return comments.comment(day, user.branchFilter(branchId), locale).map(text -> Map.of("text", text)).orElse(Map.of());
+    }
+
+    @GetMapping("/reports/excel")
+    @PreAuthorize("hasAuthority('VIEW_REVENUE')")
+    ResponseEntity<byte[]> excel(@AuthenticationPrincipal StaffUser user, @RequestParam(defaultValue = "WEEK") Reports.Period period, @RequestParam(required = false) LocalDate day, @RequestParam(required = false) Long branchId, @RequestParam(required = false) String locale) {
+        Long[] scope = user.branchFilter(branchId);
+        Reports.Report report = reports.report(period, day, scope);
+        byte[] file = workbooks.report(report, reports.profit(period, day, scope), expenses.list(scope, report.from(), report.to()), Texts.supported(locale));
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("french-tacos-" + report.from() + ".xlsx").build().toString()).body(file);
+    }
+
+    @GetMapping("/branches/{id}/now")
+    @PreAuthorize("hasAuthority('VIEW_REVENUE')")
+    Reports.Now now(@AuthenticationPrincipal StaffUser user, @PathVariable long id) {
+        user.requireBranch(id);
+        return reports.now(id);
+    }
+
+    @GetMapping("/branches/{id}/cancellations")
+    @PreAuthorize("hasAuthority('VIEW_REVENUE')")
+    Reports.Cancellations cancellations(@AuthenticationPrincipal StaffUser user, @PathVariable long id, @RequestParam(defaultValue = "DAY") Reports.Period period, @RequestParam(required = false) LocalDate day) {
+        user.requireBranch(id);
+        return reports.cancellations(period, day, id);
     }
 
     @GetMapping("/audit")

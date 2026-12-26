@@ -40,14 +40,16 @@ public class DemoData implements ApplicationRunner {
     private final Json json;
     private final JdbcTemplate jdbc;
     private final BusinessTime time;
+    private final DemoStock stock;
 
-    DemoData(StaffService staff, Branches branches, Catalog catalog, Json json, JdbcTemplate jdbc, BusinessTime time) {
+    DemoData(StaffService staff, Branches branches, Catalog catalog, Json json, JdbcTemplate jdbc, BusinessTime time, DemoStock stock) {
         this.staff = staff;
         this.branches = branches;
         this.catalog = catalog;
         this.json = json;
         this.jdbc = jdbc;
         this.time = time;
+        this.stock = stock;
     }
 
     @Override
@@ -57,6 +59,7 @@ public class DemoData implements ApplicationRunner {
         people();
         orders();
         customers();
+        stock.load();
         LoggerFactory.getLogger(DemoData.class).info("Demo data loaded. Sign in as 'drita' / '{}'", PASSWORD);
     }
 
