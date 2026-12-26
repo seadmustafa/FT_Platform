@@ -28,7 +28,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Testet kalojnë nga API-ja e vërtetë te një Postgres i vërtetë. Çdo test krijon njerëzit e vet, sepse historiku nuk fshihet. */
-@SpringBootTest(properties = {"app.push.enabled=false", "app.offers.check-every=1h", "app.whatsapp.poll=1h", "app.whatsapp.app-secret=sekret-prove", "app.whatsapp.verify-token=verifikim-prove"})
+@SpringBootTest(properties = {"app.push.enabled=false", "app.offers.check-every=1h", "app.whatsapp.poll=1h", "app.fiscal.poll=1h", "app.whatsapp.app-secret=sekret-prove", "app.whatsapp.verify-token=verifikim-prove"})
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {
     @ServiceConnection
@@ -49,6 +49,8 @@ public abstract class IntegrationTest {
 
     protected record Actor(long id, String username, String token, String pin) {}
     protected record Reply(int status, JsonNode body) {
+        public Reply {}
+
         public String code() {
             return body.path("code").asString("");
         }

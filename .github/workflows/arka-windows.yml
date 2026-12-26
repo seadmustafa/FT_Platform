@@ -1,0 +1,18 @@
+name: Arka për Windows
+on:
+  workflow_dispatch:
+    inputs:
+      server: { description: "Adresa e serverit, p.sh. https://panel.frenchtacos.al", required: true }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run desktop:build -w @ft/pos
+        env: { VITE_API_URL: "${{ inputs.server }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: arka-windows, path: apps/pos/src-tauri/target/release/bundle/nsis/*.exe }

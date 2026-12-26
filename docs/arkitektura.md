@@ -38,6 +38,22 @@
 
 **Dritarja 24-orëshe.** WhatsApp lejon tekst të lirë vetëm deri në 24 orë pas mesazhit të fundit të klientit. Për më vonë duhen mesazhe model të miratuara nga Meta, që ende nuk janë ndërtuar.
 
+**Arka shkruan te vetja, pastaj dërgon.** Çdo shitje ruhet në disk bashkë me numrin e kuponit dhe hyn në një radhë. Rruga është e njëjta me internet dhe pa të, ndaj nuk ka një mënyrë "offline" që provohet vetëm ditën kur bie rrjeti. Serveri i njeh përsëritjet nga ID-ja.
+
+**IndexedDB, jo SQLite.** Plani thoshte SQLite. IndexedDB jep të njëjtat transaksione dhe punon njësoj në shfletues dhe në Windows, me një kod të vetëm. Kufizimi: të dhënat që presin janë vetëm në atë pajisje derisa të dërgohen.
+
+**Çdo arkë ka serinë dhe numrat e vet.** Deri në dy arka për filial: 1–29 dhe 30–59. Asnjë numër nuk përplaset pa internet. Një arkë e zëvendësuar merr seri të re.
+
+**Çfarë nuk punon pa internet.** Ekrani i kuzhinës në një kompjuter tjetër nuk merr porosi të reja; arka i printon bonën me letër. Porositë me telefon, pagesa e porosive që s'kanë ardhur ende, anulimi dhe mbyllja e turnit presin internetin. PIN-in pa internet e përdor vetëm kush ka hyrë më parë në atë arkë.
+
+**Turni.** Arkëtari numëron pa e ditur sa pritet. Diferenca mbi 100 L kërkon shpjegim. Kur arka prishet, përgjegjësi e mbyll turnin nga paneli.
+
+**Fiskalizimi në provë.** Arka lëshon kuponin dhe NSLF-në, serveri e regjistron brenda 48 orëve dhe merr NIVF-në. Sot e bën vetëm `TestFiscalProvider`, me kode që nisin me "TEST-". Kodet, seritë dhe forma e kuponit duhen përshtatur me kërkesat e ofruesit të certifikuar. Serveri nuk ndizet me një `FISCAL_MODE` tjetër.
+
+**Anulimi i një porosie të paguar.** Lekët dalin nga turni i hapur dhe lëshohet një dokument korrigjues në serinë `<filiali>-K`. Kuponi i parë nuk preket.
+
+**Thirrja me zë.** Regjistrimet 1–99 janë në pajisje për shqip, anglisht, italisht, turqisht, greqisht dhe arabisht. Ekrani i sallës kërkon një prekje kur niset, sepse shfletuesi nuk lejon zë pa të.
+
 ## Çfarë duhet konfirmuar nga klienti
 
 - Mishrat, salcat dhe sa mishra lejon çdo madhësi. Emrat dhe çmimet vijnë nga faqja publike në Wolt (Komuna e Parisit, dhjetor 2026).
@@ -47,3 +63,7 @@
 - 1 pikë për çdo 10 L, shpërblimet me pikë dhe rrezja 4 km e dërgesës.
 - Kush i mbulon zbritjet e ofertave kur pronarët janë të ndryshëm: filiali ku përdoret kuponi, apo qendra.
 - Teksti që u tregon klientëve në WhatsApp se përgjigjet një asistent dhe se si ruhen bisedat.
+- Ofruesi i certifikuar i fiskalizimit dhe NIPT-i i çdo filiali.
+- Kufiri 100 L për diferencën e sirtarit dhe a mjaftojnë dy arka për filial.
+- Modeli i printerëve dhe a kanë filialet terminal banke.
+- Zërat: sintetikët e tanishëm apo regjistrim me zë njeriu.

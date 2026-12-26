@@ -2,10 +2,9 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { lek, minutesSince, query, time, type Order } from '@ft/shared';
-import { Button, ErrorNotice, Icon, Input, LineOptions, Tag, useApp } from '@ft/ui';
+import { AcceptReject, Button, ErrorNotice, Icon, Input, LineOptions, OrderDrawer, statusKind, Tag, useApp } from '@ft/ui';
 import { useBranches, useSession } from '../session';
 import { NewOrder } from './NewOrder';
-import { AcceptReject, OrderDrawer, statusKind } from './OrderDrawer';
 
 type View = 'ALL' | 'OPEN' | 'CANCELLED';
 

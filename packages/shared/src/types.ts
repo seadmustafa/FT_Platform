@@ -45,7 +45,7 @@ export interface Order {
   id: string; branchId: number; number: number; businessDay: string; channel: Channel; fulfilment: Fulfilment; status: OrderStatus;
   customerName?: string; customerPhone?: string; address?: Address; note?: string; subtotal: number; discount: number; deliveryFee: number; total: number;
   paymentMethod: Payment; cashTendered?: number; promisedAt?: string; rejectReason?: string; createdBy?: string;
-  createdAt: string; scheduledFor?: string; customerId?: number; acceptedAt?: string; readyAt?: string; completedAt?: string; lines: OrderLine[]; cancellation?: Cancellation;
+  createdAt: string; scheduledFor?: string; customerId?: number; acceptedAt?: string; readyAt?: string; completedAt?: string; paidAt?: string; calledAt?: string; offline?: boolean; lines: OrderLine[]; cancellation?: Cancellation;
 }
 export interface OrderEvent { from?: OrderStatus; to: OrderStatus; by?: string; at: string; detail: Record<string, unknown> }
 
@@ -102,3 +102,22 @@ export interface ChatMessage {
 }
 export interface ConversationDetail { conversation: Conversation; messages: ChatMessage[]; orders: Order[]; windowOpen: boolean }
 export interface WhatsAppStatus { connected: boolean; ai: boolean; simulator: boolean }
+
+// ---------- pajisjet, arka dhe kuponët ----------
+export type DeviceKind = 'TILL' | 'KITCHEN' | 'HALL';
+export interface Device { id: number; branchId: number; kind: DeviceKind; name: string; series?: string; numberFrom?: number; numberTo?: number; active: boolean; lastSeenAt?: string }
+export interface DeviceInfo { device: Device; branch: Branch; nipt: string; company: string; staff: { id: number; displayName: string; role: Role }[] }
+export interface Shift {
+  id: string; deviceId: number; branchId: number; staffId: number; staff: string; openingFloat: number; openedAt: string; closedAt?: string;
+  counted?: number; expected?: number; denominations?: Record<string, number>; explanation?: string;
+}
+export type CashEntryKind = 'EXPENSE' | 'DROP' | 'ADD';
+export interface ShiftReport { shift: Shift; orders: number; cash: number; card: number; entries: { id: string; kind: CashEntryKind; amount: number; note: string; by: string; at: string }[] }
+export interface TillState { shift?: Shift; lastNumber: number; lastOrdinal: number; year: number; fiscalWaiting: number; explainOver: number }
+export interface FiscalDocument {
+  id: string; orderId: string; kind: 'SALE' | 'CORRECTION'; correctsId?: string; branchId: number; branch: string; orderNumber: number; series: string; year: number; ordinal: number; nipt: string; issuedAt: string;
+  total: number; vat: { rate: number; net: number; vat: number }[]; nslf: string; nivf?: string; test: boolean; state: 'QUEUED' | 'REGISTERED'; attempts: number; lastError?: string; registeredAt?: string; deadline: string;
+}
+export interface OrderReceipt { order: Order; documents: FiscalDocument[] }
+export interface HallScreen { ready: { number: number; calledAt: string }[]; preparing: number[]; averageMinutes?: number }
+export interface KnownCustomer { name: string; orders: number; lastOrder?: Order; lastAddress?: Address }

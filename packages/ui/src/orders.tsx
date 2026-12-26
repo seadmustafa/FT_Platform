@@ -1,8 +1,18 @@
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lek, phone, time, type Approver, type CancelReason, type FoodFate, type Order, type OrderEvent, type OrderStatus } from '@ft/shared';
-import { Button, Dialog, ErrorNotice, Field, Icon, Input, LineOptions, Tag, useApp } from '@ft/ui';
-import { useSession } from '../session';
+import { lek, phone, time, type Api, type Approver, type CancelReason, type FoodFate, type Order, type OrderEvent, type OrderStatus, type Permission } from '@ft/shared';
+import { useApp } from './app';
+import { Button, Dialog, ErrorNotice, Field, Icon, Input, Tag } from './base';
+import { LineOptions } from './menu';
+
+export interface StaffAccess { api: Api; can: (p: Permission) => boolean; onAction?: () => void }
+/** Paneli dhe arka hyjnë ndryshe, por porositë i trajtojnë me të njëjtat ekrane. */
+export const StaffAccessContext = createContext<StaffAccess | null>(null);
+function useSession(): StaffAccess {
+  const value = useContext(StaffAccessContext);
+  if (!value) throw new Error('StaffAccessContext missing');
+  return value;
+}
 
 export const statusKind = (status: OrderStatus) => ({ PENDING: 'pink', PREPARING: 'accent', READY: 'ok', OUT_FOR_DELIVERY: 'accent', COMPLETED: '', REJECTED: 'danger', CANCELLED: 'danger' } as const)[status];
 const REJECT = ['KITCHEN_FULL', 'OUT_OF_STOCK', 'CLOSING', 'TOO_FAR', 'UNREACHABLE'] as const;
@@ -10,11 +20,11 @@ const REASONS: CancelReason[] = ['CUSTOMER_LEFT', 'WRONG_ORDER', 'OUT_OF_STOCK',
 const FATES: FoodFate[] = ['DISCARDED', 'NOT_COOKED', 'GIVEN_AWAY'];
 
 function useOrderAction() {
-  const { api } = useSession();
+  const { api, onAction } = useSession();
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, action, body }: { id: string; action: string; body?: unknown }) => api.post<Order>(`/api/orders/${id}/${action}`, body),
-    onSettled: () => { void client.invalidateQueries({ queryKey: ['orders'] }); void client.invalidateQueries({ queryKey: ['order'] }); },
+    onSettled: () => { void client.invalidateQueries({ queryKey: ['orders'] }); void client.invalidateQueries({ queryKey: ['order'] }); onAction?.(); },
   });
 }
 
@@ -40,7 +50,7 @@ export function AcceptReject({ order }: { order: Order }) {
   );
 }
 
-export function OrderDrawer({ id, onClose }: { id: string; onClose: () => void }) {
+export function OrderDrawer({ id, onClose, actions }: { id: string; onClose: () => void; actions?: (order: Order) => ReactNode }) {
   const { t, text } = useApp();
   const { api, can } = useSession();
   const action = useOrderAction();
@@ -75,7 +85,7 @@ export function OrderDrawer({ id, onClose }: { id: string; onClose: () => void }
               {(o.discount > 0 || o.deliveryFee > 0) && <div className="row between"><span>{t('orders.subtotal')}</span><span>{lek(o.subtotal)}</span></div>}
               {o.discount > 0 && <div className="row between"><span>{t('orders.discount')}</span><span>{lek(-o.discount)}</span></div>}
               {o.deliveryFee > 0 && <div className="row between"><span>{t('orders.deliveryFee')}</span><span>{lek(o.deliveryFee)}</span></div>}
-              <div className="row between"><span className="bold">{t('common.total')}, {t(`payment.${o.paymentMethod}`)}</span><span className="display" style={{ fontSize: 30 }}>{lek(o.total)}</span></div>
+              <div className="row between"><span className="bold">{t('common.total')}, {t(`payment.${o.paymentMethod}`)}{o.paidAt && <> <Tag kind="ok">{t('orders.paid')}</Tag></>}</span><span className="display" style={{ fontSize: 30 }}>{lek(o.total)}</span></div>
               {o.cashTendered && <div className="row between"><span>{t('orders.cashTendered')} {lek(o.cashTendered)}</span><b>{t('orders.change')} {lek(o.cashTendered - o.total)}</b></div>}
             </div>
           </div>
@@ -86,6 +96,7 @@ export function OrderDrawer({ id, onClose }: { id: string; onClose: () => void }
             </div>
           )}
           <ErrorNotice error={action.error} />
+          {actions?.(o)}
           {o.status === 'PENDING' && can('ACCEPT_ORDERS') && <AcceptReject order={o} />}
           {o.status === 'PREPARING' && can('RUN_KITCHEN') && <Button kind="ok" big busy={action.isPending} onClick={() => action.mutate({ id, action: 'ready' })}>{t('orders.markReady')}</Button>}
           {o.status === 'READY' && o.fulfilment !== 'DELIVERY' && <Button kind="accent" big busy={action.isPending} onClick={() => action.mutate({ id, action: 'complete' })}>{t('orders.markCompleted')}</Button>}

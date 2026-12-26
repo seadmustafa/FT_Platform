@@ -109,13 +109,48 @@ public class OrderService {
             .param("payment", (in.paymentMethod() == null ? Payment.CASH : in.paymentMethod()).name()).param("tendered", in.cashTendered())
             .param("by", by == null ? null : by.id()).param("customer", customer == null ? null : customer.id()).param("scheduled", Orders.ts(in.scheduledFor()))
             .param("now", Orders.ts(now)).param("accepted", status == Status.PENDING ? null : Orders.ts(now)).update();
-        int line = 1;
         if (in.couponId() != null) coupons.use(in.couponId(), id);
-        for (PricedLine l : quote.lines) {
+        saveLines(id, quote.lines);
+        return changed(id, null, status, by, Map.of());
+    }
+
+    private void saveLines(UUID id, List<PricedLine> lines) {
+        int line = 1;
+        for (PricedLine l : lines) {
             db.sql("insert into order_item (order_id, line, product_id, name, quantity, unit_price, vat_rate, options, note) values (?, ?, ?, cast(? as jsonb), ?, ?, ?, cast(? as jsonb), ?)")
                 .params(id, line++, l.productId(), json.write(l.name()), l.quantity(), l.unitPrice(), l.vatRate(), json.write(l.options()), l.note()).update();
         }
-        return changed(id, null, status, by, Map.of());
+    }
+
+    /** Regjistron një shitje që arka e ka mbyllur tashmë. Numri, ora dhe çmimet janë ato të kuponit që mori klienti. */
+    @Transactional
+    public Order record(UUID id, long branchId, long deviceId, int number, Fulfilment fulfilment, List<SoldLine> lines, String customerName, String note, Payment method, Integer tendered, Instant at, boolean offline, StaffUser by) {
+        if (fulfilment == Fulfilment.DELIVERY) throw ApiException.bad("delivery_details_required");
+        List<PricedLine> sold = lines.stream().map(this::sold).toList();
+        int total = sold.stream().mapToInt(PricedLine::total).sum();
+        db.sql("""
+                insert into orders (id, branch_id, number, business_day, channel, fulfilment, status, customer_name, note, subtotal, total, payment_method, cash_tendered, created_by, device_id, offline, created_at, accepted_at)
+                values (?, ?, ?, ?, 'COUNTER', ?, 'PREPARING', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+            .params(id, branchId, number, BusinessTime.dayOf(at), fulfilment.name(), customerName, note, total, total, method.name(), tendered, by.id(), deviceId, offline, Orders.ts(at), Orders.ts(at)).update();
+        saveLines(id, sold);
+        return changed(id, null, Status.PREPARING, by, offline ? Map.of("offline", true) : Map.of());
+    }
+
+    private PricedLine sold(SoldLine line) {
+        List<ChosenOption> options = db.sql("select i.*, g.code as group_code, g.kind from option_item i join option_group g on g.id = i.group_id where i.id = any(?) order by g.id, i.position").param(line.optionIds().toArray(Long[]::new))
+            .query((rs, i) -> new ChosenOption(rs.getLong("id"), rs.getString("group_code"), rs.getString("kind"), json.text(rs, "name"), rs.getInt("price"))).list();
+        return db.sql("select id, name, vat_rate from product where id = ?").param(line.productId())
+            .query((rs, i) -> new PricedLine(rs.getLong("id"), json.text(rs, "name"), line.quantity(), line.unitPrice(), rs.getDouble("vat_rate"), options, line.note() == null || line.note().isBlank() ? null : line.note().trim()))
+            .optional().orElseThrow(() -> ApiException.bad("product_not_on_menu", Map.of("productId", line.productId())));
+    }
+
+    /** Sa do të kushtonin të njëjtat rreshta me menunë e tanishme; -1 kur diçka nuk shitet më. */
+    public int menuTotal(long branchId, List<SoldLine> lines) {
+        try {
+            return Pricing.price(catalog.menu(branchId), lines.stream().map(l -> new LineInput(l.productId(), l.quantity(), l.optionIds(), l.note())).toList()).stream().mapToInt(PricedLine::total).sum();
+        } catch (ApiException e) {
+            return -1;
+        }
     }
 
     /** Hedh gabim kur filiali, ora ose adresa nuk lejojnë një porosi nga klienti. Nuk ndryshon asgjë. */
@@ -180,8 +215,16 @@ public class OrderService {
     public Order ready(UUID id, StaffUser by) {
         Order order = lock(id, by);
         require(order, Status.PREPARING);
-        db.sql("update orders set status = 'READY', ready_at = ? where id = ?").params(Orders.ts(time.now()), id).update();
+        db.sql("update orders set status = 'READY', ready_at = :now, called_at = :now where id = :id").param("now", Orders.ts(time.now())).param("id", id).update();
         return changed(id, order.status(), Status.READY, by, Map.of());
+    }
+
+    /** Thërret numrin edhe një herë në ekranin e sallës. */
+    @Transactional
+    public Order call(UUID id, StaffUser by) {
+        require(lock(id, by), Status.READY);
+        db.sql("update orders set called_at = ? where id = ?").params(Orders.ts(time.now()), id).update();
+        return orders.get(id);
     }
 
     @Transactional

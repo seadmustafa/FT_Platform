@@ -10,8 +10,10 @@ import { Customers } from './pages/Customers';
 import { Login } from './pages/Login';
 import { Offers } from './pages/Offers';
 import { Orders } from './pages/Orders';
+import { Receipts } from './pages/Receipts';
 import { Reviews } from './pages/Reviews';
 import { Staff } from './pages/Staff';
+import { Tills } from './pages/Tills';
 import { Today } from './pages/Today';
 import { WaitingChats, WhatsApp } from './pages/WhatsApp';
 
@@ -21,6 +23,8 @@ const PAGES: Page[] = [
   { path: 'today', label: 'nav.today', icon: 'home', needs: 'VIEW_REVENUE', element: <Today /> },
   { path: 'orders', label: 'nav.orders', icon: 'doc', element: <Orders /> },
   { path: 'whatsapp', label: 'nav.whatsapp', icon: 'wa', needs: 'ACCEPT_ORDERS', element: <WhatsApp /> },
+  { path: 'tills', label: 'nav.tills', icon: 'cash', needs: 'VIEW_REVENUE', element: <Tills /> },
+  { path: 'receipts', label: 'nav.fiscal', icon: 'print', needs: 'VIEW_REVENUE', element: <Receipts /> },
   { path: 'catalog', label: 'nav.catalog', icon: 'menu', needs: 'SET_AVAILABILITY', element: <Catalog /> },
   { path: 'reviews', label: 'nav.reviews', icon: 'star', needs: 'VIEW_REVENUE', element: <Reviews /> },
   { path: 'customers', label: 'nav.customers', icon: 'tel', needs: 'MANAGE_OFFERS', element: <Customers /> },

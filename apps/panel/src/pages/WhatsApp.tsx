@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams, Route, Routes } from 'react-router-dom';
 import { date, lek, time, type ChatMessage, type Conversation, type ConversationDetail, type WhatsAppStatus } from '@ft/shared';
-import { Button, ErrorNotice, Icon, Tag, useApp } from '@ft/ui';
+import { AcceptReject, Button, ErrorNotice, Icon, statusKind, Tag, useApp } from '@ft/ui';
 import { useBranches, useSession } from '../session';
-import { AcceptReject, statusKind } from './OrderDrawer';
 
 const waits = (c: Conversation) => c.mode === 'HUMAN' && c.unread > 0;
 

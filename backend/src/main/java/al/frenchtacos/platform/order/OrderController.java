@@ -80,6 +80,12 @@ class OrderController {
         return service.ready(id, user);
     }
 
+    @PostMapping("/{id}/call")
+    @PreAuthorize("hasAnyAuthority('SELL','RUN_KITCHEN')")
+    Order call(@AuthenticationPrincipal StaffUser user, @PathVariable UUID id) {
+        return service.call(id, user);
+    }
+
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasAnyAuthority('SELL','RUN_KITCHEN')")
     Order complete(@AuthenticationPrincipal StaffUser user, @PathVariable UUID id) {

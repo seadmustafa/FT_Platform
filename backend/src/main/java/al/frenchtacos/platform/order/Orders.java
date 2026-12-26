@@ -76,6 +76,7 @@ public class Orders {
             rs.getInt("subtotal"), rs.getInt("discount"), rs.getInt("delivery_fee"), rs.getInt("total"), Payment.valueOf(rs.getString("payment_method")),
             Rows.integer(rs, "cash_tendered"), Rows.instant(rs, "promised_at"), rs.getString("reject_reason"), rs.getString("created_by_name"),
             Rows.instant(rs, "created_at"), Rows.instant(rs, "scheduled_for"), Rows.id(rs, "customer_id"), Rows.instant(rs, "accepted_at"), Rows.instant(rs, "ready_at"), Rows.instant(rs, "completed_at"),
+            Rows.instant(rs, "paid_at"), Rows.instant(rs, "called_at"), rs.getBoolean("offline"),
             json.read(rs.getString("lines"), new TypeReference<List<PricedLine>>() {}), cancellation);
     }
 

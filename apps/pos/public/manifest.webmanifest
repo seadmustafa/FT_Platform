@@ -1,0 +1,1 @@
+{ "name": "French Tacos, arka", "short_name": "Arka", "start_url": "./", "display": "fullscreen", "background_color": "#24130D", "theme_color": "#24130D", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

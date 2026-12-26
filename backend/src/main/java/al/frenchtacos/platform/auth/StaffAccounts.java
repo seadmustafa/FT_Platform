@@ -40,6 +40,10 @@ public class StaffAccounts {
             .param(Sessions.hash(token)).query(StaffAccounts::user).optional();
     }
 
+    public Optional<StaffUser> byId(long id) {
+        return db.sql(SELECT + " where s.id = ?").param(id).query(StaffAccounts::user).optional();
+    }
+
     public StaffUser byPassword(String username, String password) {
         Secret account = db.sql(SELECT + " where s.username = ? and s.active").param(username.trim().toLowerCase())
             .query((rs, i) -> secret(rs, "password_hash")).optional().orElse(null);

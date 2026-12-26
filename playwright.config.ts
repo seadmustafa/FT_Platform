@@ -9,10 +9,12 @@ export default defineConfig({
   use: { launchOptions: { executablePath: process.env.CHROMIUM_PATH }, locale: 'sq-AL', timezoneId: 'Europe/Tirane', screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   projects: [
     { name: 'panel', testMatch: ['panel.spec.ts', 'whatsapp.spec.ts'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:5173' } },
+    { name: 'pos', testMatch: 'pos.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, baseURL: 'http://localhost:5174' } },
     { name: 'customer', testMatch: 'customer.spec.ts', use: { ...devices['Pixel 7'], baseURL: 'http://localhost:8081' } },
   ],
   webServer: [
     { command: 'npm run dev -w @ft/panel', url: 'http://localhost:5173', reuseExistingServer: true },
+    { command: 'npm run dev -w @ft/pos', url: 'http://localhost:5174', reuseExistingServer: true },
     { command: 'npm run build -w @ft/customer && npx vite preview apps/customer --outDir dist --port 8081 --strictPort', url: 'http://localhost:8081', reuseExistingServer: true, timeout: 180_000 },
   ],
 });

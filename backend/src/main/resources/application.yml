@@ -24,6 +24,9 @@ springdoc:
   api-docs.enabled: ${API_DOCS:false}
 
 app:
+  fiscal:
+    # Vetëm provë. Kuponët realë kërkojnë një ofrues të certifikuar.
+    mode: ${FISCAL_MODE:test}
   ai:
     # Çelësi i Claude nga platform.claude.com. Pa të, bisedat i kalojnë stafit.
     key: ${ANTHROPIC_API_KEY:}
