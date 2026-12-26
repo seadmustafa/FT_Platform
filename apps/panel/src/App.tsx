@@ -9,6 +9,7 @@ import { BranchNow } from './pages/BranchNow';
 import { Branches } from './pages/Branches';
 import { Catalog } from './pages/Catalog';
 import { Customers } from './pages/Customers';
+import { Deliveries } from './pages/Deliveries';
 import { Login } from './pages/Login';
 import { Money } from './pages/Money';
 import { Offers } from './pages/Offers';
@@ -30,6 +31,7 @@ const PAGES: Page[] = [
   { path: 'orders', label: 'nav.orders', icon: 'doc', element: <Orders /> },
   { path: 'alerts', label: 'nav.alerts', icon: 'bell', needs: 'VIEW_REVENUE', element: <Alerts /> },
   { path: 'money', label: 'nav.money', icon: 'cash', needs: 'ADD_EXPENSES', element: <Money /> },
+  { path: 'deliveries', label: 'nav.deliveries', icon: 'moto', needs: 'DISPATCH', element: <Deliveries /> },
   { path: 'reports', label: 'nav.reports', icon: 'chart', needs: 'VIEW_REVENUE', element: <Reports /> },
   { path: 'stock', label: 'nav.stock', icon: 'box', needs: 'MANAGE_STOCK', element: <Stock /> },
   { path: 'whatsapp', label: 'nav.whatsapp', icon: 'wa', needs: 'ACCEPT_ORDERS', element: <WhatsApp /> },

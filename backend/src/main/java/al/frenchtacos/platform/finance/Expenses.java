@@ -4,6 +4,7 @@ import al.frenchtacos.platform.auth.StaffUser;
 import al.frenchtacos.platform.common.ApiException;
 import al.frenchtacos.platform.common.Audit;
 import al.frenchtacos.platform.common.BusinessTime;
+import al.frenchtacos.platform.common.Photos.Photo;
 import al.frenchtacos.platform.common.Rows;
 import al.frenchtacos.platform.pos.Shifts;
 import jakarta.validation.constraints.Max;
@@ -42,7 +43,6 @@ public class Expenses {
     public enum PaidFrom { DRAWER, BANK, OWNER }
     public record Expense(UUID id, long branchId, String branch, Category category, int amount, String description, PaidFrom paidFrom, LocalDate fromDay, LocalDate toDay, boolean photo, String by, Instant at, Instant voidedAt) {}
     public record Input(@NotNull UUID id, long branchId, @NotNull Category category, @Min(1) @Max(100_000_000) int amount, @NotNull @Size(max = 200) String description, @NotNull PaidFrom paidFrom, LocalDate fromDay, LocalDate toDay) {}
-    public record Photo(String type, byte[] data) {}
 
     @Transactional
     public Expense add(Input in, StaffUser by) {
@@ -103,22 +103,13 @@ public class Expenses {
     @Transactional
     public void photo(UUID id, byte[] data, StaffUser by) {
         lock(id, by);
-        String type = type(data);
-        if (type == null) throw ApiException.bad("invalid_photo");
-        db.sql("insert into expense_photo (expense_id, type, data) values (?, ?, ?) on conflict (expense_id) do nothing").params(id, type, data).update();
+        Photo photo = Photo.of(data);
+        db.sql("insert into expense_photo (expense_id, type, data) values (?, ?, ?) on conflict (expense_id) do nothing").params(id, photo.type(), photo.data()).update();
     }
 
     public Photo photo(UUID id, StaffUser by) {
         by.requireBranch(read("where e.id = ?", id).stream().findFirst().orElseThrow(ApiException::notFound).branchId);
         return db.sql("select type, data from expense_photo where expense_id = ?").param(id).query((rs, i) -> new Photo(rs.getString("type"), rs.getBytes("data"))).optional().orElseThrow(ApiException::notFound);
-    }
-
-    /** Lloji lexohet nga vetë përmbajtja, jo nga ajo që thotë shfletuesi. */
-    private static String type(byte[] d) {
-        if (d.length > 12 && (d[0] & 0xff) == 0xff && (d[1] & 0xff) == 0xd8) return "image/jpeg";
-        if (d.length > 12 && (d[0] & 0xff) == 0x89 && d[1] == 'P' && d[2] == 'N' && d[3] == 'G') return "image/png";
-        if (d.length > 12 && d[0] == 'R' && d[1] == 'I' && d[2] == 'F' && d[3] == 'F' && d[8] == 'W' && d[9] == 'E' && d[10] == 'B' && d[11] == 'P') return "image/webp";
-        return null;
     }
 
     public List<Expense> list(Long[] branches, LocalDate from, LocalDate to) {

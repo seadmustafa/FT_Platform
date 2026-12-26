@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { kitchenLines, lek, receiptLines, time, type CartLine, type Order, type OrderReceipt } from '@ft/shared';
-import { AcceptReject, Button, Dialog, ErrorNotice, Field, Icon, Input, LineOptions, Tag, useApp } from '@ft/ui';
+import { useQuery } from '@tanstack/react-query';
+import { kitchenLines, lek, receiptLines, time, type CartLine, type CashHandover, type Order, type OrderReceipt } from '@ft/shared';
+import { AcceptReject, Button, Dialog, ErrorNotice, Field, Icon, Input, LineOptions, ReceiveCash, Tag, useApp } from '@ft/ui';
 import { CashDrawer, CloseShift } from './Cash';
 import { Done } from './Done';
 import { Lock, useNow } from './Lock';
@@ -18,7 +19,7 @@ const PRINTED = 'ft.kitchen.printed';
 
 export function TillScreen() {
   const { t } = useApp();
-  const { till, me, info, shift, orders } = useTill();
+  const { till, me, info, shift, orders, offlineSince } = useTill();
   const [view, setView] = useState<View>({ at: 'sell' });
   const [cart, setCart] = useState<CartLine[]>([]);
   const [parked, setParked] = useState<CartLine[][]>([]);
@@ -69,6 +70,7 @@ export function TillScreen() {
     <div className="till">
       <TopBar view={view} setView={setView} pending={pending.length} onIncoming={() => setIncoming(true)} />
       {printError ? <div className="till-alert"><ErrorNotice error={printError} /><Button icon="x" aria-label={t('common.close')} onClick={() => setPrintError(null)} /></div> : null}
+      {!offlineSince && <CourierCash branchId={info.branch.id} />}
       {view.at === 'sell' && <Sell cart={cart} setCart={setCart} fulfilment={fulfilment} setFulfilment={setFulfilment} parked={parked} setParked={setParked} onPay={() => setView({ at: 'pay' })} />}
       {view.at === 'pay' && <Pay order={view.order} cart={cart} onBack={() => setView({ at: view.order ? 'orders' : 'sell' })} onPay={(result) => finish(result, view.order)} />}
       {view.at === 'done' && <Done receipt={view.receipt} onPrint={print} onNext={home} />}
@@ -91,6 +93,20 @@ export function TillScreen() {
         </Dialog>
       )}
     </div>
+  );
+}
+
+/** Motoristi është te banaku me zarfin e filialit. */
+function CourierCash({ branchId }: { branchId: number }) {
+  const { t } = useApp();
+  const { till } = useTill();
+  const [taking, setTaking] = useState<CashHandover | null>(null);
+  const { data, refetch } = useQuery({ queryKey: ['handovers', branchId], queryFn: () => till.api.get<CashHandover[]>(`/api/deliveries/handovers?branchId=${branchId}`), refetchInterval: 6_000 });
+  return (
+    <>
+      {data?.filter((h) => !h.receivedAt).map((h) => <div key={h.id} className="till-alert"><div className="notice pink row between grow" role="status"><b>{t('pos.courierCash', { name: h.courier, amount: lek(h.amount) })}</b><Button kind="strong" onClick={() => setTaking(h)}>{t('dispatch.receive')}</Button></div></div>)}
+      {taking && <ReceiveCash cash={taking} onClose={() => { setTaking(null); void refetch(); }} />}
+    </>
   );
 }
 

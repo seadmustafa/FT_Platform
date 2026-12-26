@@ -5,7 +5,7 @@ import { Paper } from './Done';
 import { printReceipt } from './printer';
 import { useTill } from './session';
 
-const unpaid = (o: Order) => !o.paidAt && o.fulfilment !== 'DELIVERY' && ['PREPARING', 'READY', 'COMPLETED'].includes(o.status);
+const unpaid = (o: Order) => !o.paidAt && (o.fulfilment !== 'DELIVERY' || (o.status === 'COMPLETED' && o.channel !== 'WOLT')) && ['PREPARING', 'READY', 'COMPLETED'].includes(o.status);
 
 export function OrderList({ onTake, onPrint }: { onTake: (order: Order) => void; onPrint: (receipt: OrderReceipt) => void }) {
   const { t, text } = useApp();

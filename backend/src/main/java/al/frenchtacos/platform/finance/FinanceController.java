@@ -2,6 +2,7 @@ package al.frenchtacos.platform.finance;
 
 import al.frenchtacos.platform.auth.StaffUser;
 import al.frenchtacos.platform.common.ApiException;
+import al.frenchtacos.platform.common.Photos.Photo;
 import al.frenchtacos.platform.common.BusinessTime;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -66,7 +67,7 @@ class FinanceController {
 
     @GetMapping("/expenses/{id}/photo")
     ResponseEntity<byte[]> photo(@AuthenticationPrincipal StaffUser user, @PathVariable UUID id) {
-        Expenses.Photo photo = expenses.photo(id, user);
+        Photo photo = expenses.photo(id, user);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.type())).header("X-Content-Type-Options", "nosniff").body(photo.data());
     }
 

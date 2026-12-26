@@ -68,7 +68,26 @@
 
 **Fatura e biznesit.** Blerësi ruhet kur përdoret herën e parë; regjistri i tatimeve nuk është i lidhur. Pas lëshimit ka vetëm korrigjim për të gjithë shumën.
 
+**Motoristët janë të të gjitha filialeve.** Motoristi nuk i përket një filiali. Kur filiali pranon porosinë, kuzhina e sheh dhe në të njëjtën kohë oferta i shkon një motoristi, atij që arrin më shpejt. Ka 30 sekonda për t'u përgjigjur, pastaj oferta kalon te tjetri. Një motorist me porosi nga i njëjti filial mund të marrë edhe të tjera, deri në tre. Përgjegjësi mund ta caktojë vetë në çdo çast.
+
+**Radha e kyçjeve.** Caktimi kyç gjithmonë porosinë e parë dhe pastaj radhën e dërgesave, që dy motoristë të mos marrin të njëjtën porosi.
+
+**Motoristi pa sinjal.** Çdo hap ka numrin e vet unik dhe orën kur ndodhi. Ruhet në telefon dhe dërgohet me radhë; i njëjti hap i dërguar dy herë numërohet një herë. Pranimi i një oferte kërkon internet, sepse dikush tjetër mund ta ketë marrë.
+
+**Kuponi lëshohet në dorëzim.** Paraja merret te dera, ndaj kuponi i dërgesës lëshohet në atë çast, me seri të veçantë për çdo filial. Porosia e kthyer nuk ka kupon.
+
+**Një zarf për filial.** Paratë e klientëve i përkasin filialit që gatoi, jo motoristit dhe as filialit tjetër. Motoristi e dorëzon shumën, dikush në filial e numëron dhe e pranon; vetëm atëherë hyn në sirtar. Çfarë mungon mbetet borxh i motoristit dhe turni nuk mbyllet pa e sqaruar.
+
+**Klienti që nuk hap derën.** Mesazhi shkon vetë me WhatsApp, me aplikacion ose me SMS. Motoristi pret 5 minuta para se ta kthejë porosinë; filiali vendos nëse e dërgon përsëri apo e anulon.
+
+**Vendndodhja.** Lexohet vetëm gjatë turnit dhe me aplikacionin hapur. Ruhet vetëm vendi i fundit, jo rruga e bërë.
+
 ## Çfarë duhet konfirmuar nga klienti
+
+- Kuponi i dërgesës: në dorëzim, si tani, apo në nisje nga filiali. Duhet pyetur kontabilisti.
+- Kufijtë e dërgesave: 20.000 L me vete, 30 sekonda për përgjigje, 5 minuta pritje te dera, tre porosi njëherësh.
+- Marrëdhënia e punës me motoristët dhe kush përgjigjet kur mungojnë paratë.
+- Si paguhen motoristët: paga ose shpërblimi për dërgesë nuk llogaritet nga sistemi.
 
 - Recetat, porcionet dhe kostot e vërteta të përbërësve.
 - Komisioni i Wolt: është 0 derisa të konfirmohet, ndaj fitimi del më i lartë. Vendoset te Filialet.

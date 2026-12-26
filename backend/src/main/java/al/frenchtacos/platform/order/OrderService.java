@@ -40,8 +40,9 @@ public class OrderService {
     private final Audit audit;
     private final BusinessTime time;
     private final ApplicationEventPublisher events;
+    private final DeliveryLoad load;
 
-    OrderService(JdbcClient db, Json json, Orders orders, Catalog catalog, Coupons coupons, Branches branches, Settings settings, Audit audit, BusinessTime time, ApplicationEventPublisher events) {
+    OrderService(JdbcClient db, Json json, Orders orders, Catalog catalog, Coupons coupons, Branches branches, Settings settings, Audit audit, BusinessTime time, ApplicationEventPublisher events, DeliveryLoad load) {
         this.db = db;
         this.json = json;
         this.orders = orders;
@@ -52,6 +53,7 @@ public class OrderService {
         this.audit = audit;
         this.time = time;
         this.events = events;
+        this.load = load;
     }
 
     /** Publikohet brenda transaksionit sa herë ndryshon gjendja e një porosie. */
@@ -167,6 +169,7 @@ public class OrderService {
         Address a = in.address();
         if (in.fulfilment() == Fulfilment.DELIVERY && a.lat() != null && a.lng() != null && branch.lat() != null
             && Branches.distanceKm(branch, a.lat(), a.lng()) > settings.get("delivery.radiusKm", Double.class)) throw ApiException.bad("address_too_far");
+        if (in.fulfilment() == Fulfilment.DELIVERY && in.scheduledFor() == null && load.minutes() > settings.integer("delivery.maxMinutes")) throw ApiException.bad("couriers_busy");
     }
 
     /**
@@ -225,6 +228,15 @@ public class OrderService {
         require(lock(id, by), Status.READY);
         db.sql("update orders set called_at = ? where id = ?").params(Orders.ts(time.now()), id).update();
         return orders.get(id);
+    }
+
+    /** Porosia doli nga filiali me motoristin. */
+    @Transactional
+    public Order leave(UUID id, StaffUser courier) {
+        Order order = lock(id, null);
+        require(order, Status.READY);
+        db.sql("update orders set status = 'OUT_FOR_DELIVERY' where id = ?").param(id).update();
+        return changed(id, order.status(), Status.OUT_FOR_DELIVERY, courier, Map.of());
     }
 
     @Transactional

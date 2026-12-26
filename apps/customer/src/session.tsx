@@ -47,7 +47,7 @@ export function useBranches(): UseQueryResult<PublicBranch[]> {
 
 export function useConfig(): PublicConfig {
   const { api } = useSession();
-  return useQuery({ queryKey: ['config'], queryFn: () => api.get<PublicConfig>('/api/public/config'), staleTime: 600_000 }).data ?? { deliveryFee: 200, deliveryRadiusKm: 4, lekPerPoint: 10 };
+  return useQuery({ queryKey: ['config'], queryFn: () => api.get<PublicConfig>('/api/public/config'), refetchInterval: 60_000 }).data ?? { deliveryFee: 200, deliveryRadiusKm: 4, lekPerPoint: 10, deliveryMinutes: 30, deliveryAvailable: true };
 }
 
 export function useMenu(branchId: number | undefined): UseQueryResult<Menu> {

@@ -5,6 +5,7 @@ import al.frenchtacos.platform.common.ApiException;
 import al.frenchtacos.platform.common.Json;
 import al.frenchtacos.platform.common.Rows;
 import al.frenchtacos.platform.common.Texts;
+import al.frenchtacos.platform.delivery.Board;
 import al.frenchtacos.platform.loyalty.Campaigns;
 import al.frenchtacos.platform.loyalty.Coupons;
 import al.frenchtacos.platform.loyalty.Loyalty;
@@ -36,8 +37,9 @@ class CustomerController {
     private final Coupons coupons;
     private final Campaigns campaigns;
     private final Sessions sessions;
+    private final Board board;
 
-    CustomerController(JdbcClient db, Json json, CustomerAccounts accounts, Orders orders, OrderService service, Loyalty loyalty, Coupons coupons, Campaigns campaigns, Sessions sessions) {
+    CustomerController(JdbcClient db, Json json, CustomerAccounts accounts, Orders orders, OrderService service, Loyalty loyalty, Coupons coupons, Campaigns campaigns, Sessions sessions, Board board) {
         this.db = db;
         this.json = json;
         this.accounts = accounts;
@@ -47,6 +49,7 @@ class CustomerController {
         this.coupons = coupons;
         this.campaigns = campaigns;
         this.sessions = sessions;
+        this.board = board;
     }
 
     enum Label { HOME, WORK, OTHER }
@@ -60,7 +63,7 @@ class CustomerController {
     record Notice(long id, String kind, String title, String body, UUID orderId, Instant createdAt, boolean read) {}
     record ReviewInput(@Min(1) @Max(5) int food, @Min(1) @Max(5) Integer delivery, @NotNull @Size(max = 5) List<@Pattern(regexp = "COLD|SOGGY_FRIES|MISSING|SAUCE|WRONG") String> tags, @Size(max = 500) String comment) {}
     record Review(int food, Integer delivery, List<String> tags, String comment, String reply) {}
-    record OrderDetail(Order order, List<Event> events, Review review) {}
+    record OrderDetail(Order order, List<Event> events, Review review, Board.Tracking courier) {}
 
     @GetMapping("/me")
     Profile me(@AuthenticationPrincipal CustomerUser user) {
@@ -122,7 +125,7 @@ class CustomerController {
             .query((rs, i) -> new Review(rs.getInt("food"), Rows.integer(rs, "delivery"), List.of((String[]) rs.getArray("tags").getArray()), rs.getString("comment"), rs.getString("reply"))).optional().orElse(null);
         // Emrat e stafit nuk i tregohen klientit.
         List<Event> events = orders.events(id).stream().map(e -> new Event(e.from(), e.to(), null, e.at(), null)).toList();
-        return new OrderDetail(order, events, review);
+        return new OrderDetail(order, events, review, board.track(id).orElse(null));
     }
 
     @PostMapping("/orders/{id}/review")

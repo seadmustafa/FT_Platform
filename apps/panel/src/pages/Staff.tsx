@@ -4,7 +4,7 @@ import type { Permission, Person, Role } from '@ft/shared';
 import { Button, Dialog, ErrorNotice, Field, Icon, Input, Switch, Tag, useApp } from '@ft/ui';
 import { useBranches, useSession } from '../session';
 
-const ROLES: Role[] = ['CASHIER', 'KITCHEN', 'MANAGER', 'OWNER', 'HQ'];
+const ROLES: Role[] = ['CASHIER', 'KITCHEN', 'MANAGER', 'OWNER', 'HQ', 'COURIER'];
 
 export function Staff() {
   const { t } = useApp();
@@ -21,7 +21,7 @@ export function Staff() {
       <div className="people">
         {people.data?.map((p) => (
           <button key={p.id} type="button" className="list-row" onClick={() => setEditing(p)}>
-            <div style={{ opacity: p.active ? 1 : 0.55 }}><div className="bold">{p.displayName}</div><div className="muted small">{p.active ? p.role === 'HQ' ? t('common.allBranches') : p.branchIds.map((id) => branches.find((b) => b.id === id)?.name).join(', ') : t('staff.inactive')}</div></div>
+            <div style={{ opacity: p.active ? 1 : 0.55 }}><div className="bold">{p.displayName}</div><div className="muted small">{p.active ? p.role === 'HQ' || p.role === 'COURIER' ? t('common.allBranches') : p.branchIds.map((id) => branches.find((b) => b.id === id)?.name).join(', ') : t('staff.inactive')}</div></div>
             <span className="row g8">{!p.hasPin && p.active && <span className="muted small">{t('staff.noPin')}</span>}<Tag kind={p.role === 'HQ' ? 'strong' : ''}>{t(`role.${p.role}`)}</Tag></span>
           </button>
         ))}
@@ -58,7 +58,8 @@ function PersonForm({ person, onClose }: { person: Person | null; onClose: () =>
         <Field label={t('common.name')}><Input required maxLength={80} value={form.displayName} onChange={(e) => set('displayName', e.target.value)} /></Field>
         <Field label={t('login.username')}><Input required pattern="[a-z0-9._\-]{3,40}" autoCapitalize="none" value={form.username} onChange={(e) => set('username', e.target.value.toLowerCase())} /></Field>
         <div className="field" role="group" aria-label={t('staff.role')}><span>{t('staff.role')}</span><div className="check-grid">{ROLES.map((r) => <button key={r} type="button" className="option" aria-pressed={form.role === r} onClick={() => set('role', r)}>{t(`role.${r}`)}</button>)}</div></div>
-        {form.role !== 'HQ' && <div className="field" role="group" aria-label={t('staff.branches')}><span>{t('staff.branches')}</span><div className="check-grid">{branches.map((b) => <button key={b.id} type="button" className="option" aria-pressed={form.branchIds.includes(b.id)} onClick={() => set('branchIds', form.branchIds.includes(b.id) ? form.branchIds.filter((x) => x !== b.id) : [...form.branchIds, b.id])}>{b.name}</button>)}</div></div>}
+        {form.role === 'COURIER' && <p className="muted">{t('staff.courierHint')}</p>}
+        {form.role !== 'HQ' && form.role !== 'COURIER' && <div className="field" role="group" aria-label={t('staff.branches')}><span>{t('staff.branches')}</span><div className="check-grid">{branches.map((b) => <button key={b.id} type="button" className="option" aria-pressed={form.branchIds.includes(b.id)} onClick={() => set('branchIds', form.branchIds.includes(b.id) ? form.branchIds.filter((x) => x !== b.id) : [...form.branchIds, b.id])}>{b.name}</button>)}</div></div>}
         <Field label={person ? t('staff.newPassword') : t('login.password')}><Input type="password" autoComplete="new-password" minLength={8} maxLength={72} value={form.password} onChange={(e) => set('password', e.target.value)} /></Field>
         <Field label={person ? t('staff.newPin') : 'PIN'}><Input type="password" inputMode="numeric" autoComplete="off" pattern="\d{4,6}" maxLength={6} value={form.pin} onChange={(e) => set('pin', e.target.value.replace(/\D/g, ''))} /></Field>
         {person && <div className="row between"><span className="bold">{t('staff.active')}</span><Switch label={t('staff.active')} on={form.active} onChange={(v) => set('active', v)} /></div>}

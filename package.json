@@ -1,11 +1,15 @@
 {
   "name": "french-tacos-platform",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "panel": "npm run dev -w @ft/panel",
     "pos": "npm run dev -w @ft/pos",
     "customer": "npm run start -w @ft/customer",
+    "courier": "npm run start -w @ft/courier",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "build": "npm run build --workspaces --if-present",

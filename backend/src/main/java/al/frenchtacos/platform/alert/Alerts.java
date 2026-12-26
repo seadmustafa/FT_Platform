@@ -52,7 +52,7 @@ public class Alerts {
         this.time = time;
     }
 
-    public enum Kind { CANCELLATION, TILL_OFFLINE, CASH_DIFFERENCE, STOCK_LOW, STOCK_MISSING, PRICE_UP, LOW_REVIEW, FISCAL_LATE, WEEKLY_REPORT, NEW_ORDER }
+    public enum Kind { CANCELLATION, TILL_OFFLINE, CASH_DIFFERENCE, STOCK_LOW, STOCK_MISSING, PRICE_UP, LOW_REVIEW, FISCAL_LATE, WEEKLY_REPORT, NEW_ORDER, DELIVERY_WAITING, DELIVERY_RETURNED, DELIVERY_PROBLEM, COURIER_CASH }
     public record Alert(long id, Kind kind, Long branchId, String branch, String title, String body, Instant at, boolean unread) {}
     public record Preference(int cancelOver, Set<Kind> muted) {}
     public record Inbox(List<Alert> alerts, int unread, Preference preference) {}
@@ -149,6 +149,10 @@ public class Alerts {
             case LOW_REVIEW -> new Object[] {r.data.get("number"), r.data.get("stars")};
             case FISCAL_LATE -> new Object[] {r.data.get("count")};
             case NEW_ORDER -> new Object[] {r.data.get("number"), lek(r.data.get("total"))};
+            case DELIVERY_WAITING -> new Object[] {r.data.get("number"), r.data.get("minutes")};
+            case DELIVERY_RETURNED -> new Object[] {r.data.get("number"), r.data.get("person")};
+            case DELIVERY_PROBLEM -> new Object[] {r.data.get("number"), r.data.get("person"), lek(r.data.get("total"))};
+            case COURIER_CASH -> new Object[] {lek(r.data.get("difference")), r.data.get("person")};
             case WEEKLY_REPORT -> new Object[0];
         };
         String key = "alert." + r.kind.name();

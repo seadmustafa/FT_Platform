@@ -73,7 +73,7 @@ public class StaffService {
     }
 
     private static void requireBranches(Save body) {
-        if (!body.role.permissions.contains(Permission.ALL_BRANCHES) && body.branchIds.isEmpty()) throw ApiException.bad("branch_required");
+        if (!body.role.permissions.contains(Permission.ALL_BRANCHES) && body.role != Role.COURIER && body.branchIds.isEmpty()) throw ApiException.bad("branch_required");
     }
 
     private static Map<String, Object> summary(Save body) {

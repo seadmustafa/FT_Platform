@@ -41,8 +41,9 @@ public class DemoData implements ApplicationRunner {
     private final JdbcTemplate jdbc;
     private final BusinessTime time;
     private final DemoStock stock;
+    private final DemoDeliveries deliveries;
 
-    DemoData(StaffService staff, Branches branches, Catalog catalog, Json json, JdbcTemplate jdbc, BusinessTime time, DemoStock stock) {
+    DemoData(StaffService staff, Branches branches, Catalog catalog, Json json, JdbcTemplate jdbc, BusinessTime time, DemoStock stock, DemoDeliveries deliveries) {
         this.staff = staff;
         this.branches = branches;
         this.catalog = catalog;
@@ -50,6 +51,7 @@ public class DemoData implements ApplicationRunner {
         this.jdbc = jdbc;
         this.time = time;
         this.stock = stock;
+        this.deliveries = deliveries;
     }
 
     @Override
@@ -60,6 +62,7 @@ public class DemoData implements ApplicationRunner {
         orders();
         customers();
         stock.load();
+        deliveries.load();
         LoggerFactory.getLogger(DemoData.class).info("Demo data loaded. Sign in as 'drita' / '{}'", PASSWORD);
     }
 
@@ -73,6 +76,7 @@ public class DemoData implements ApplicationRunner {
         person("jona", "Jona", Role.KITCHEN, "3434", 1);
         String[][] managers = {{"altin", "Altin"}, {"vesa", "Vesa"}, {"ermal", "Ermal"}, {"besnik", "Besnik"}, {"sokol", "Sokol"}, {"teuta", "Teuta"}};
         for (int i = 0; i < managers.length; i++) person(managers[i][0], managers[i][1], Role.MANAGER, "2222", i + 2);
+        for (String[] c : DemoDeliveries.COURIERS) person(c[0], c[1], Role.COURIER, "4444");
     }
 
     private void person(String username, String name, Role role, String pin, long... branchIds) {

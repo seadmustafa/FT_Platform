@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lek, phone, time, type Api, type Approver, type CancelReason, type FoodFate, type Order, type OrderEvent, type OrderStatus, type Permission } from '@ft/shared';
+import { lek, phone, time, type Api, type Approver, type CancelReason, type CashHandover, type FoodFate, type Order, type OrderEvent, type OrderStatus, type Permission } from '@ft/shared';
 import { useApp } from './app';
 import { Button, Dialog, ErrorNotice, Field, Icon, Input, Tag } from './base';
 import { LineOptions } from './menu';
@@ -16,7 +16,7 @@ function useSession(): StaffAccess {
 
 export const statusKind = (status: OrderStatus) => ({ PENDING: 'pink', PREPARING: 'accent', READY: 'ok', OUT_FOR_DELIVERY: 'accent', COMPLETED: '', REJECTED: 'danger', CANCELLED: 'danger' } as const)[status];
 const REJECT = ['KITCHEN_FULL', 'OUT_OF_STOCK', 'CLOSING', 'TOO_FAR', 'UNREACHABLE'] as const;
-const REASONS: CancelReason[] = ['CUSTOMER_LEFT', 'WRONG_ORDER', 'OUT_OF_STOCK', 'KITCHEN_DELAY', 'PAYMENT_FAILED', 'OTHER'];
+const REASONS: CancelReason[] = ['CUSTOMER_LEFT', 'WRONG_ORDER', 'OUT_OF_STOCK', 'KITCHEN_DELAY', 'PAYMENT_FAILED', 'NOT_DELIVERED', 'OTHER'];
 const FATES: FoodFate[] = ['DISCARDED', 'NOT_COOKED', 'GIVEN_AWAY'];
 
 function useOrderAction() {
@@ -138,5 +138,26 @@ function CancelForm({ order, onDone }: { order: Order; onDone: () => void }) {
       <div className="row between"><span>{t('cancel.refund')}</span><span className="display" style={{ fontSize: 30 }}>{lek(order.total)}</span></div>
       <div className="row g8"><Button kind="danger" big className="grow" disabled={!complete} busy={action.isPending} onClick={submit}>{t('cancel.confirm')}</Button><Button big onClick={onDone}>{t('common.back')}</Button></div>
     </div>
+  );
+}
+
+/** Paratë e motoristit: numërohen para se të hyjnë në sirtar, dhe çfarë mungon mbetet e tij. */
+export function ReceiveCash({ cash, onClose }: { cash: CashHandover; onClose: () => void }) {
+  const { t } = useApp();
+  const { api } = useSession();
+  const [counted, setCounted] = useState('');
+  const title = t('dispatch.receiveTitle', { name: cash.courier });
+  const save = useMutation({ mutationFn: () => api.post(`/api/deliveries/handovers/${cash.id}/receive`, { counted: Number(counted) }), onSuccess: onClose });
+  return (
+    <Dialog label={title} onClose={onClose}>
+      <form className="col g16" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+        <div className="row between"><h2>{title}</h2><Button kind="quiet" icon="x" aria-label={t('common.close')} onClick={onClose} /></div>
+        <div className="row between"><span>{cash.branch}, {time(cash.at)}</span><b>{lek(cash.amount)}</b></div>
+        <Field label={t('dispatch.counted')}><Input autoFocus required inputMode="numeric" className="amount" value={counted} onChange={(e) => setCounted(e.target.value.replace(/\D/g, '').slice(0, 7))} /></Field>
+        <p className="muted">{t('dispatch.countedHint')}</p>
+        <ErrorNotice error={save.error} />
+        <Button type="submit" kind="accent" big busy={save.isPending} disabled={!counted}>{t('dispatch.receive')}</Button>
+      </form>
+    </Dialog>
   );
 }
