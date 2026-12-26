@@ -24,6 +24,15 @@ springdoc:
   api-docs.enabled: ${API_DOCS:false}
 
 app:
+  sms:
+    # Pa këto, kodet nuk dërgohen dot (në profilin demo kodi është gjithmonë 123456).
+    twilio-account: ${TWILIO_ACCOUNT_SID:}
+    twilio-token: ${TWILIO_AUTH_TOKEN:}
+    twilio-from: ${TWILIO_FROM:}
+    # Prefikset ku lejohen SMS, që askush të mos na harxhojë para me numra të huaj.
+    prefixes: ${SMS_PREFIXES:+355,+383,+389,+382,+39,+30,+49,+44}
+  push:
+    enabled: ${PUSH_ENABLED:true}
   # Origjinat e lejuara për shfletuesin (paneli, kasa, aplikacionet në web)
   cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:8081,http://localhost:8082,tauri://localhost,http://tauri.localhost}
   # Përdoruesi i parë i qendrës. Krijohet vetëm kur baza nuk ka asnjë person.

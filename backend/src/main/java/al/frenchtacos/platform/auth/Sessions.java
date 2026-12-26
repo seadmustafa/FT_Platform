@@ -31,6 +31,13 @@ public class Sessions {
         return token;
     }
 
+    public String openForCustomer(long customerId, Duration lifetime) {
+        String token = newToken();
+        db.sql("insert into auth_session (token_hash, customer_id, expires_at) values (?, ?, ?)")
+            .param(hash(token)).param(customerId).param(BusinessTime.db(time.now().plus(lifetime))).update();
+        return token;
+    }
+
     public void close(String token) {
         db.sql("delete from auth_session where token_hash = ?").param(hash(token)).update();
     }
@@ -50,7 +57,7 @@ public class Sessions {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    static String hash(String token) {
+    public static String hash(String token) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {

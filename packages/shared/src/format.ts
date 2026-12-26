@@ -71,3 +71,31 @@ export function uuid(): string {
   const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+const LOCAL = new Intl.DateTimeFormat('en-GB', { timeZone: TIRANA, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** A është hapur filiali në këtë çast, me orar që mund të kalojë mesnatën. */
+export function isOpenAt(hours: { weekday: number; opens: string; closes: string }[], at: Date): boolean {
+  const parts = Object.fromEntries(LOCAL.formatToParts(at).map((p) => [p.type, p.value]));
+  const weekday = WEEKDAYS.indexOf(parts.weekday ?? '') + 1;
+  const now = `${parts.hour}:${parts.minute}`;
+  return hours.some(({ weekday: day, opens, closes }) => {
+    const from = opens.slice(0, 5);
+    const to = closes.slice(0, 5);
+    if (to > from) return day === weekday && now >= from && now < to;
+    return (day === weekday && now >= from) || ((day % 7) + 1 === weekday && now < to);
+  });
+}
+
+/** Orët çdo 15 minuta kur mund të bëhet gati një porosi. */
+export function timeSlots(hours: { weekday: number; opens: string; closes: string }[], leadMinutes: number, now = Date.now(), count = 32): string[] {
+  const step = 15 * 60_000;
+  const slots: string[] = [];
+  const end = now + 47 * 3_600_000;
+  for (let at = Math.ceil((now + leadMinutes * 60_000) / step) * step; at < end && slots.length < count; at += step) {
+    // Kuzhinës i duhet koha e përgatitjes pas hapjes.
+    if (isOpenAt(hours, new Date(at)) && isOpenAt(hours, new Date(at - 15 * 60_000))) slots.push(new Date(at).toISOString());
+  }
+  return slots;
+}

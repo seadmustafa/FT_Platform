@@ -12,20 +12,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 /** Çmimi llogaritet gjithmonë në server nga menuja e filialit, kurrë nga shifra që dërgon pajisja. */
-@Component
-public class Pricing {
-    private final Catalog catalog;
-
-    public Pricing(Catalog catalog) {
-        this.catalog = catalog;
-    }
-
-    public List<PricedLine> price(long branchId, List<LineInput> lines) {
-        return price(catalog.menu(branchId), lines);
-    }
+public final class Pricing {
+    private Pricing() {}
 
     public static List<PricedLine> price(Catalog.Menu menu, List<LineInput> lines) {
         Map<Long, Catalog.Product> products = menu.products().stream().collect(Collectors.toMap(Catalog.Product::id, Function.identity()));

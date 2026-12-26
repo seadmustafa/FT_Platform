@@ -56,6 +56,7 @@ public class DemoData implements ApplicationRunner {
         if (Boolean.TRUE.equals(jdbc.queryForObject("select exists (select 1 from staff)", Boolean.class))) return;
         people();
         orders();
+        customers();
         LoggerFactory.getLogger(DemoData.class).info("Demo data loaded. Sign in as 'drita' / '{}'", PASSWORD);
     }
 
@@ -144,6 +145,39 @@ public class DemoData implements ApplicationRunner {
             select c.at, o.branch_id, c.requested_by, c.approved_by, 'order.cancelled', o.number::text, jsonb_build_object('total', o.total),
               jsonb_build_object('total', 0, 'document', c.document_no, 'reason', c.reason)
             from order_cancellation c join orders o on o.id = c.order_id order by c.at""");
+    }
+
+    /** Klientët e provës. Besa (+355 69 555 0177, kodi 123456) ka porosi, pikë dhe kuponë. */
+    private void customers() {
+        jdbc.update("""
+            insert into customer (phone, name, birthday, favorite_branch_id, created_at)
+            select customer_phone, min(customer_name), date '1994-01-01' + (abs(hashtext(customer_phone)) % 3600), 1, min(created_at) from orders where customer_phone is not null group by customer_phone""");
+        jdbc.update("insert into customer (phone, name, birthday, favorite_branch_id) values ('+355695550177', 'Besa', '1998-03-03', 1) on conflict (phone) do update set name = 'Besa'");
+        jdbc.update("""
+            update orders o set customer_id = c.id, customer_phone = '+355695550177', customer_name = 'Besa' from customer c where c.phone = '+355695550177' and o.id in
+              (select id from orders where branch_id = 1 and channel in ('APP','WHATSAPP') and status = 'COMPLETED' order by created_at desc limit 9)""");
+        jdbc.update("update orders o set customer_id = c.id from customer c where c.phone = o.customer_phone and o.customer_id is null");
+        jdbc.update("insert into points_entry (customer_id, order_id, delta, reason, at) select customer_id, id, subtotal / 10, 'EARNED', completed_at from orders where customer_id is not null and status = 'COMPLETED' and subtotal >= 10");
+        jdbc.update("insert into points_entry (customer_id, delta, reason) select id, 776 - (select coalesce(sum(delta), 0) from points_entry where customer_id = c.id) - 1, 'ADJUSTED' from customer c where phone = '+355695550177'");
+        jdbc.update("""
+            insert into customer_address (customer_id, label, address) select id, 'HOME',
+              '{"street":"Rr. Medar Shtylla","entrance":"2","floor":"5","apartment":"14","landmark":"Përballë shkollës, pallati me fasadë jeshile","lat":41.3121,"lng":19.8075}' from customer where phone = '+355695550177'""");
+        jdbc.update("""
+            insert into campaign (title, body, audience, kind, value, product_id, required_category_id, min_subtotal, code, send_at, valid_until, sent_at, recipients) values
+            ('{"sq":"Pije falas me Signature","en":"Free drink with any Signature","it":"Bibita gratis con un Signature"}', '{"sq":"Na ke munguar. Pepsi e ke nga ne.","en":"We missed you. The Pepsi is on us.","it":"Ci sei mancato. La Pepsi la offriamo noi."}',
+              'INACTIVE_30_DAYS', 'FREE_PRODUCT', 0, (select id from product where code = 'pepsi'), (select category_id from product where code = 'zidane'), 0, null, now() - interval '6 days', now() + interval '8 days', now() - interval '6 days', 0),
+            ('{"sq":"100 L zbritje","en":"100 L off","it":"100 L di sconto"}', '{"sq":"Për çdo porosi mbi 1.000 L.","en":"On any order over 1,000 L.","it":"Su ogni ordine oltre 1.000 L."}',
+              'CODE', 'AMOUNT', 100, null, null, 1000, 'TIRANA100', now() - interval '6 days', now() + interval '60 days', now() - interval '6 days', 0)""");
+        jdbc.update("""
+            insert into coupon (customer_id, campaign_id, title, body, kind, value, product_id, required_category_id, valid_until)
+            select c.id, k.id, k.title, k.body, k.kind, k.value, k.product_id, k.required_category_id, k.valid_until from campaign k, customer c where k.code is null and (c.phone = '+355695550177' or c.id % 9 = 0)""");
+        jdbc.update("update campaign k set recipients = (select count(*) from coupon where campaign_id = k.id)");
+        jdbc.update("""
+            insert into review (order_id, customer_id, food, delivery, tags, comment, created_at)
+            select id, customer_id, 3 + abs(hashtext(id::text)) % 3, case when fulfilment = 'DELIVERY' then 4 + abs(hashtext(id::text)) % 2 end,
+              case when abs(hashtext(id::text)) % 3 = 0 then '{SOGGY_FRIES}'::text[] else '{}' end,
+              case abs(hashtext(id::text)) % 3 when 0 then 'Tacos super, por patatet u zbutën rrugës.' when 1 then 'Shumë shpejt dhe i ngrohtë.' end, completed_at + interval '20 minutes'
+            from (select * from orders where customer_id is not null and status = 'COMPLETED' and customer_phone <> '+355695550177' order by created_at desc limit 60) o""");
     }
 
     private static List<LineInput> basket(Catalog.Menu menu, Random random) {

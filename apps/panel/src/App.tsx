@@ -6,8 +6,11 @@ import { useSession } from './session';
 import { Audit } from './pages/Audit';
 import { Branches } from './pages/Branches';
 import { Catalog } from './pages/Catalog';
+import { Customers } from './pages/Customers';
 import { Login } from './pages/Login';
+import { Offers } from './pages/Offers';
 import { Orders } from './pages/Orders';
+import { Reviews } from './pages/Reviews';
 import { Staff } from './pages/Staff';
 import { Today } from './pages/Today';
 
@@ -17,6 +20,9 @@ const PAGES: Page[] = [
   { path: 'today', label: 'nav.today', icon: 'home', needs: 'VIEW_REVENUE', element: <Today /> },
   { path: 'orders', label: 'nav.orders', icon: 'doc', element: <Orders /> },
   { path: 'catalog', label: 'nav.catalog', icon: 'menu', needs: 'SET_AVAILABILITY', element: <Catalog /> },
+  { path: 'reviews', label: 'nav.reviews', icon: 'star', needs: 'VIEW_REVENUE', element: <Reviews /> },
+  { path: 'customers', label: 'nav.customers', icon: 'tel', needs: 'MANAGE_OFFERS', element: <Customers /> },
+  { path: 'offers', label: 'nav.offers', icon: 'gift', needs: 'MANAGE_OFFERS', element: <Offers /> },
   { path: 'audit', label: 'nav.audit', icon: 'clock', needs: 'VIEW_REVENUE', element: <Audit /> },
   { path: 'staff', label: 'nav.staff', icon: 'user', needs: 'MANAGE_STAFF', element: <Staff /> },
   { path: 'branches', label: 'nav.branches', icon: 'shop', needs: 'EDIT_SETTINGS', element: <Branches /> },

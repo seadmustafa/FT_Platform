@@ -4,7 +4,7 @@ export type Text = { sq: string } & Record<string, string>;
 export type Role = 'CASHIER' | 'KITCHEN' | 'MANAGER' | 'OWNER' | 'HQ';
 export type Permission =
   | 'SELL' | 'ACCEPT_ORDERS' | 'RUN_KITCHEN' | 'REQUEST_CANCEL' | 'APPROVE_CANCEL' | 'VIEW_REVENUE' | 'ADD_EXPENSES' | 'SET_AVAILABILITY'
-  | 'ALL_BRANCHES' | 'EDIT_CATALOG' | 'MANAGE_STAFF' | 'EDIT_SETTINGS';
+  | 'MANAGE_OFFERS' | 'ALL_BRANCHES' | 'EDIT_CATALOG' | 'MANAGE_STAFF' | 'EDIT_SETTINGS';
 export interface StaffUser { id: number; username: string; displayName: string; role: Role; locale: string; branchIds: number[] }
 export interface Me { staff: StaffUser; permissions: Permission[] }
 export interface Person { id: number; username: string; displayName: string; role: Role; active: boolean; hasPin: boolean; branchIds: number[] }
@@ -45,7 +45,7 @@ export interface Order {
   id: string; branchId: number; number: number; businessDay: string; channel: Channel; fulfilment: Fulfilment; status: OrderStatus;
   customerName?: string; customerPhone?: string; address?: Address; note?: string; subtotal: number; discount: number; deliveryFee: number; total: number;
   paymentMethod: Payment; cashTendered?: number; promisedAt?: string; rejectReason?: string; createdBy?: string;
-  createdAt: string; acceptedAt?: string; readyAt?: string; completedAt?: string; lines: OrderLine[]; cancellation?: Cancellation;
+  createdAt: string; scheduledFor?: string; customerId?: number; acceptedAt?: string; readyAt?: string; completedAt?: string; lines: OrderLine[]; cancellation?: Cancellation;
 }
 export interface OrderEvent { from?: OrderStatus; to: OrderStatus; by?: string; at: string; detail: Record<string, unknown> }
 
@@ -60,3 +60,32 @@ export interface AuditRow {
   id: number; at: string; branch?: string; person?: string; approvedBy?: string; selfApproved: boolean; action: string; subject: string;
   before?: Record<string, unknown>; after?: Record<string, unknown>;
 }
+
+// ---------- aplikacioni i klientit ----------
+export interface Opening { open: boolean; until?: string; nextOpening?: string }
+export interface PublicBranch { id: number; name: string; address: string; phone: string; lat?: number; lng?: number; hours: Hours[]; opening: Opening }
+export interface PublicConfig { deliveryFee: number; deliveryRadiusKm: number; lekPerPoint: number }
+export type AddressLabel = 'HOME' | 'WORK' | 'OTHER';
+export interface SavedAddress { id: number; label: AddressLabel; address: Address }
+export interface Profile {
+  phone: string; name: string; locale: string; birthday?: string; favoriteBranchId?: number; offersEnabled: boolean; orderUpdatesEnabled: boolean; points: number; addresses: SavedAddress[];
+}
+export interface Quote { lines: OrderLine[]; subtotal: number; discount: number; deliveryFee: number; total: number }
+export type CouponKind = 'FREE_PRODUCT' | 'PERCENT' | 'AMOUNT';
+export interface Coupon { id: number; title: Text; body: Partial<Text>; kind: CouponKind; value: number; productId?: number; requiredCategoryId?: number; minSubtotal: number; validUntil: string }
+export interface Reward { id: number; productId: number; name: Text; art: string; points: number }
+export interface PointsEntry { delta: number; reason: 'EARNED' | 'REVERSED' | 'REDEEMED' | 'ADJUSTED'; orderNumber?: number; at: string }
+export interface Points { balance: number; rewards: Reward[]; history: PointsEntry[] }
+export interface Notice { id: number; kind: 'ORDER' | 'OFFER' | 'REVIEW_REPLY'; title: string; body: string; orderId?: string; createdAt: string; read: boolean }
+export const REVIEW_TAGS = ['COLD', 'SOGGY_FRIES', 'MISSING', 'SAUCE', 'WRONG'] as const;
+export type ReviewTag = (typeof REVIEW_TAGS)[number];
+export interface Review { food: number; delivery?: number; tags: ReviewTag[]; comment?: string; reply?: string }
+export interface OrderDetail { order: Order; events: OrderEvent[]; review?: Review }
+
+// ---------- klientët dhe ofertat në panel ----------
+export interface CustomerRow { id: number; name: string; phone: string; orders: number; spent: number; points: number; lastOrderAt?: string }
+export type Audience = 'INACTIVE_30_DAYS' | 'WEEKLY' | 'BIRTHDAY_MONTH' | 'EVERYONE' | 'CODE';
+export interface AudienceSize { audience: Audience; total: number; reachable: number }
+export interface Campaign extends Omit<Coupon, 'body'> { body: Text; audience: Audience; code?: string; sendAt: string; sentAt?: string; recipients: number; used: number; discountGiven: number }
+export interface RewardRow { id: number; productId: number; name: Text; price: number; points: number; active: boolean }
+export interface ReviewRow extends Review { orderId: string; number: number; branch: string; customer: string; repliedBy?: string; at: string }
