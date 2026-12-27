@@ -8,6 +8,7 @@ async function signIn(request: APIRequestContext, username: string) {
   const checked = async (response: Awaited<ReturnType<APIRequestContext['get']>>) => { expect(response.ok(), `${response.url()} ${await response.text()}`).toBeTruthy(); const text = await response.text(); return text ? JSON.parse(text) : undefined; };
   return {
     get: async (path: string) => checked(await request.get(API + path, { headers })),
+    put: async (path: string, data: unknown) => checked(await request.put(API + path, { headers, data })),
     post: async (path: string, data: unknown = {}, extra = {}) => checked(await request.post(API + path, { headers: { ...headers, ...extra }, data })),
   };
 }
@@ -29,7 +30,10 @@ test('motoristi merr, dorëzon pa sinjal dhe ia jep paratë filialit', async ({ 
   await page.getByLabel('Fjalëkalimi').fill('frenchtacos');
   await page.getByRole('button', { name: 'Hyr' }).click();
   await page.getByRole('button', { name: 'Nise turnin' }).click();
-  await expect(page.getByText('Në punë')).toBeVisible();
+  // Porositë i jep menaxheri me dorë. Pa pushimin, një ofertë automatike për një porosi tjetër mund të zërë ekranin në mes të provës.
+  await expect.poll(async () => (await hq.get('/api/deliveries')).couriers.some((c: { name: string }) => c.name === 'Sara')).toBe(true);
+  await (await signIn(request, 'sara')).put('/api/courier/available', { available: false });
+  await expect(page.getByText('Je në pushim')).toBeVisible();
 
   const menu = await manager.get(`/api/menu?branchId=${branchId}`);
   const fries = menu.products.find((p: { code: string }) => p.code === 'fries-s').id;
@@ -60,7 +64,7 @@ test('motoristi merr, dorëzon pa sinjal dhe ia jep paratë filialit', async ({ 
   await context.setOffline(false);
   await expect.poll(async () => (await manager.get(`/api/orders/${first.id}`)).order.status, { timeout: 15_000 }).toBe('COMPLETED');
   await page.getByRole('button', { name: 'Mora paratë, u dorëzua' }).click();
-  await expect(page.getByText('Nuk ka porosi për momentin')).toBeVisible();
+  await expect(page.getByText('Je në pushim')).toBeVisible();
   await expect.poll(async () => (await manager.get(`/api/orders/${second.id}`)).order.paidAt).toBeTruthy();
 
   await page.getByRole('tab', { name: 'Paratë' }).click();
